@@ -1,0 +1,1337 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>BIRTUTAS AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Rubik:wght@400;500;600;700&family=Spline+Sans+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Layout: fixed left rail (logo, nav, AI status, language) on desktop that becomes a sticky scroll-strip on phones; the content column starts with a cobalt AI hero. */
+:root{
+  --bg:#F3F4FB; --surface:#FFFFFF; --surface2:#E9ECF8; --fg:#0D1230; --muted:#59628A; --line:#DDE1F1;
+  --accent:#2742F5; --accent-fg:#FFFFFF; --accent-soft:#E6EAFF; --pop:#FFD23F; --pop-fg:#2A2100;
+  --hi:#B42318; --hi-bg:#FDE4E1; --mid:#8F5600; --mid-bg:#FFEBC2; --lo:#17603A; --lo-bg:#D8F0E1;
+  --conf:#4B3FA8; --conf-bg:#E9E5FA; --bar:#2742F5; --hero:#2742F5; --hero-fg:#FFFFFF;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A0E22; --surface:#131A38; --surface2:#1C2548; --fg:#EDF0FF; --muted:#9AA3CC; --line:#252F5C;
+  --accent:#8EA0FF; --accent-fg:#0A0E22; --accent-soft:#1D2757; --pop:#FFD23F; --pop-fg:#2A2100;
+  --hi:#FF9A8F; --hi-bg:#47201F; --mid:#F2C36B; --mid-bg:#40330F; --lo:#7EDBA3; --lo-bg:#14341F;
+  --conf:#B9B0FF; --conf-bg:#2A2650; --bar:#8EA0FF; --hero:#2742F5; --hero-fg:#FFFFFF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0E22; --surface:#131A38; --surface2:#1C2548; --fg:#EDF0FF; --muted:#9AA3CC; --line:#252F5C;
+  --accent:#8EA0FF; --accent-fg:#0A0E22; --accent-soft:#1D2757; --pop:#FFD23F; --pop-fg:#2A2100;
+  --hi:#FF9A8F; --hi-bg:#47201F; --mid:#F2C36B; --mid-bg:#40330F; --lo:#7EDBA3; --lo-bg:#14341F;
+  --conf:#B9B0FF; --conf-bg:#2A2650; --bar:#8EA0FF; --hero:#2742F5; --hero-fg:#FFFFFF; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+.shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px}
+aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start;height:calc(100vh - 32px - env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:18px;padding-block:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.01em;cursor:pointer}
+.logo i{width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-style:normal;font-weight:800}
+.logo b{color:var(--accent)}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{font:inherit;text-align:left;border:0;background:transparent;color:var(--muted);padding:9px 12px;border-radius:12px;cursor:pointer;font-weight:600;white-space:nowrap}
+nav button:hover{background:var(--surface2);color:var(--fg)}
+nav button[aria-current="page"]{background:var(--accent);color:var(--accent-fg)}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--pop);color:var(--pop-fg);font-size:11px;line-height:18px;text-align:center}
+.side-foot{margin-top:auto;display:grid;gap:10px}
+.aistat{font-size:12.5px;font-weight:600;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:flex;gap:8px;align-items:center;color:var(--muted)}
+.aistat i{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.aistat.on i{background:#22A861;box-shadow:0 0 0 3px var(--lo-bg)}
+.aistat.off i{background:var(--hi)}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.lang button{flex:1;font:inherit;border:0;background:transparent;color:var(--muted);padding:7px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+@media(max-width:900px){
+  .shell{display:block}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+  aside{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:auto;flex-direction:row;align-items:center;gap:10px;background:var(--bg);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+  .logo span{display:none}
+  nav{flex-direction:row;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{padding:7px 11px}
+  .side-foot{margin:0;display:flex;align-items:center;flex:none}
+  .aistat{padding:8px}.aistat span{display:none}
+  .lang button{padding:6px 9px}
+}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:24px 72px;min-width:0}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.12;margin:0 0 8px;text-wrap:balance;letter-spacing:-.025em;font-weight:800}
+h2{font-size:18px;margin:0 0 12px;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:62ch;margin:0 0 20px}
+.hero2{position:relative;background:var(--hero);color:var(--hero-fg);border-radius:28px;padding:clamp(22px,4vw,40px);margin-bottom:22px;overflow:hidden}
+.hero2 h1{font-size:clamp(28px,5vw,46px);max-width:18ch;margin-bottom:10px}
+.hero2 p{margin:0 0 20px;max-width:56ch;opacity:.9}
+.sticker{position:absolute;right:clamp(14px,3vw,34px);top:clamp(14px,3vw,30px);background:var(--pop);color:var(--pop-fg);font-weight:800;border-radius:16px;padding:8px 14px;transform:rotate(6deg);font-size:18px}
+.askbar{display:flex;gap:8px;background:#fff;border-radius:18px;padding:6px;max-width:640px}
+.askbar input{border:0;background:transparent;color:#0D1230;flex:1;min-width:0;padding:11px 12px}
+.askbar input::placeholder{color:#6A7299}
+.hchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hchips button{font:inherit;font-size:13px;font-weight:600;color:var(--hero-fg);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 13px;cursor:pointer}
+.hchips button:hover{background:rgba(255,255,255,.28)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mod{text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;cursor:pointer;display:grid;gap:7px;align-content:start}
+.mod:hover{border-color:var(--accent);transform:translateY(-2px)}
+.mod b{font-size:15.5px;letter-spacing:-.01em}.mod .d{color:var(--muted);font-size:13px}
+.mod .role{font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:12px;padding:8px 10px;margin-top:4px;font-weight:600}
+.mod .role i{font-style:normal;background:var(--pop);color:var(--pop-fg);font-weight:800;border-radius:6px;padding:1px 6px;margin-right:6px;font-size:11px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px}
+.panel.flat{background:transparent;border-style:dashed}
+.sp{margin-top:14px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+.f{margin-bottom:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+input,select,textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:100px;resize:vertical}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;margin-bottom:8px}
+.check input{width:auto;margin-top:3px}
+.check b{display:block;font-size:14px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:14px;background:var(--accent);color:var(--accent-fg);padding:12px 18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.pop{background:var(--pop);color:var(--pop-fg)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.55;cursor:wait}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.p-high{background:var(--hi-bg);color:var(--hi)}.p-medium{background:var(--mid-bg);color:var(--mid)}.p-low{background:var(--lo-bg);color:var(--lo)}
+.p-conf{background:var(--conf-bg);color:var(--conf)}.p-st{background:var(--surface2);color:var(--fg)}.p-ai{background:var(--accent-soft);color:var(--accent)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:26px 1fr;gap:10px}
+.steps b.n{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:13px}
+.steps span{color:var(--muted);font-size:13.5px}
+.ticket{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--surface);display:grid;gap:10px}
+.ticket + .ticket{margin-top:12px}
+.tk-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.no{font-weight:800;font-size:17px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.desc{overflow-wrap:anywhere}
+.ai{background:var(--accent-soft);border-radius:14px;padding:12px;font-size:13.5px}
+.ai b{display:block;margin-bottom:2px;color:var(--accent)}
+.ai.conf{background:var(--conf-bg)}.ai.conf b{color:var(--conf)}
+.tl{display:flex;gap:6px}
+.tl div{flex:1;font-size:11.5px;color:var(--muted);border-top:4px solid var(--line);padding-top:5px;border-radius:2px}
+.tl div.on{border-color:var(--accent);color:var(--fg);font-weight:600}
+.hist{font-size:12.5px;color:var(--muted);display:grid;gap:2px}
+.stars{display:flex;gap:4px}
+.stars button{font:inherit;font-size:20px;background:none;border:0;cursor:pointer;color:var(--line);padding:2px}
+.stars button.on{color:#E0A100}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{font-size:12.5px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chips button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.actions select{width:auto;padding:7px 10px}
+.demo{font-size:11.5px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 6px;font-weight:500}
+.test{background:var(--mid-bg);color:var(--mid);border-radius:14px;padding:12px;font-size:13.5px;margin-bottom:16px}
+.test code{font-weight:700}
+.busy{display:flex;align-items:center;gap:10px;padding:14px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.spin{width:16px;height:16px;border:3px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;max-width:90vw}
+.empty{color:var(--muted);text-align:center;padding:28px 10px}
+.err{color:var(--hi);font-size:13px;margin-top:8px}
+.alert{border-radius:14px;padding:12px 14px;background:var(--hi-bg);color:var(--hi);font-weight:600;margin-bottom:14px}
+.alert.ok{background:var(--lo-bg);color:var(--lo)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.cell{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.c-done{color:var(--lo);font-weight:700}.c-missed{color:var(--hi);font-weight:700}.c-plan{color:var(--muted)}
+td.me{background:var(--accent-soft)}
+.bars{display:grid;gap:8px}
+.bar-r{display:grid;grid-template-columns:minmax(90px,170px) 1fr 34px;gap:10px;align-items:center;font-size:13px}
+.bar-r .tr{height:12px;background:var(--surface2);border-radius:6px;overflow:hidden}
+.bar-r .fl{height:100%;background:var(--bar);border-radius:6px}
+.bar-r b{text-align:right;font-variant-numeric:tabular-nums}
+.feed{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface)}
+.item.new{border-color:var(--accent)}
+.item h3{margin:0 0 4px;font-size:15px}
+.item p{margin:0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.item small{color:var(--muted)}
+.sub{display:flex;gap:4px;margin-bottom:16px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.sub button{font:inherit;font-weight:600;padding:9px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.sub button[aria-current="true"]{color:var(--fg);border-color:var(--accent)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.report{white-space:pre-wrap;line-height:1.6}
+.chat{display:grid;gap:10px;min-height:260px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{justify-self:end;background:var(--accent);color:var(--accent-fg);border-bottom-right-radius:6px}
+.msg.a{justify-self:start;background:var(--surface2);border-bottom-left-radius:6px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.score{font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.mod:hover{transform:none}}
+
+body{margin:0}[hidden]{display:none!important}
+/* BIRTUTAS Stitch design system: Almaty Terracotta Campus */
+:root{
+ --bg:#FBF9F6;--surface:#FFFFFF;--surface2:#F5F3F0;--fg:#1B1C1A;--muted:#59413A;--line:#E1BFB5;
+ --accent:#9B2F00;--accent-fg:#FFFFFF;--accent-soft:#FFDBD0;--pop:#006398;--pop-fg:#FFFFFF;
+ --hi:#BA1A1A;--hi-bg:#FFDAD6;--mid:#B45309;--mid-bg:#FFF0D7;--lo:#15803D;--lo-bg:#E0F2E5;
+ --conf:#0051AF;--conf-bg:#EDF0FF;--bar:#9B2F00;--hero:#9B2F00;--hero-fg:#FFFFFF;
+ --font:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+ color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#131412;--surface:#1B1C1A;--surface2:#2A2A28;--fg:#E4E2DF;--muted:#E1BFB5;--line:#59413A;
+ --accent:#FFB59D;--accent-fg:#5D1800;--accent-soft:#59413A;--pop:#93CCFF;--pop-fg:#003351;
+ --hi:#FFB4AB;--hi-bg:#93000A;--mid:#F2BD74;--mid-bg:#493415;--lo:#7BD89B;--lo-bg:#153C25;
+ --conf:#ADC6FF;--conf-bg:#004494;--bar:#FFB59D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131412;--surface:#1B1C1A;--surface2:#2A2A28;--fg:#E4E2DF;--muted:#E1BFB5;--line:#59413A;--accent:#FFB59D;--accent-fg:#5D1800;--accent-soft:#59413A;--pop:#93CCFF;--pop-fg:#003351;--hi:#FFB4AB;--hi-bg:#93000A;--mid:#F2BD74;--mid-bg:#493415;--lo:#7BD89B;--lo-bg:#153C25;--conf:#ADC6FF;--conf-bg:#004494;--bar:#FFB59D;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.55;letter-spacing:0}
+.shell{max-width:1500px;grid-template-columns:260px minmax(0,1fr);gap:0;min-height:100vh}
+aside#side{position:sticky;top:0;height:100vh;padding:28px 20px 22px;gap:28px;background:var(--surface2);border-right:1px solid var(--line)}
+.logo{padding:4px 8px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:-.3px;gap:12px}
+.logo i{width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--accent-fg)}
+.logo b{color:var(--accent)}
+nav#nav{gap:5px}
+nav button{padding:11px 12px;border-radius:12px;color:var(--muted);font-weight:500;transition:background .12s ease,color .12s ease,transform .12s ease}
+nav button:hover{background:var(--surface);color:var(--fg)}
+nav button[aria-current="page"]{background:var(--accent);color:var(--accent-fg);box-shadow:0 3px 10px #9b2f0018}
+.badge{background:#006398;color:white}
+.side-foot{gap:12px}
+.aistat,.lang{border-radius:12px;background:var(--surface);border-color:var(--line)}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+main#app{padding:36px clamp(22px,4vw,56px) 72px;max-width:1220px;width:100%;margin:0 auto;min-width:0}
+h1,h2,h3,.mod b{font-family:'Plus Jakarta Sans','Rubik',sans-serif;color:var(--fg)}
+h1{font-size:clamp(27px,3.2vw,40px);line-height:1.2;letter-spacing:-.7px;font-weight:700}
+h2{font-size:22px;line-height:1.3;letter-spacing:-.3px;font-weight:700;margin:0 0 16px}
+h3{letter-spacing:-.15px}
+.lead,.hint,.mod .d{color:var(--muted)}
+.hero2{background:var(--accent);border-radius:20px;padding:clamp(24px,4vw,40px);box-shadow:0 12px 28px #9b2f001c;margin-bottom:26px}
+.hero2 h1{font-size:clamp(29px,4vw,42px);line-height:1.16;color:#fff;max-width:18ch}
+.hero2 p{color:#fff;opacity:.91;font-size:16px;max-width:58ch}
+.sticker{background:#006398;color:white;border-radius:999px;font-size:13px;letter-spacing:.3px;transform:none;top:24px;right:24px;padding:8px 14px}
+.askbar{border-radius:14px;padding:6px;background:#fff;box-shadow:0 3px 12px #5d180015}
+.askbar input{font:inherit}
+.hchips button{border-radius:999px;background:#ffffff1c;border-color:#ffffff66;transition:background .12s ease,transform .12s ease}
+.hchips button:hover{background:#ffffff32;transform:translateY(-1px)}
+.grid,.two,.mods{gap:16px}
+.mods{grid-template-columns:repeat(auto-fill,minmax(235px,1fr))}
+.mod,.panel,.item{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 9px #4b2b1710}
+.mod{padding:20px;gap:9px;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease}
+.mod:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 22px #4b2b1718}
+.mod .role{border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:12px}
+.mod .role i{background:#006398;color:#fff;border-radius:999px}
+.panel{padding:22px}
+.panel.flat{background:transparent;box-shadow:none}
+.btn{border-radius:12px;background:var(--accent);color:var(--accent-fg);font-weight:600;transition:transform .12s ease,filter .12s ease}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.pop{background:#006398;color:#fff}
+.btn.ghost{background:var(--surface2);color:var(--fg);border:1px solid var(--line)}
+input,select,textarea{border-radius:12px!important;border-color:var(--line)!important;background:var(--surface)!important;color:var(--fg)!important;font:inherit!important}
+input::placeholder,textarea::placeholder{color:var(--muted)!important;opacity:.72}
+.pill,.alert,.toast{border-radius:12px}
+.sub button[aria-current="true"]{color:var(--accent);border-color:var(--accent)}
+.msg.u{background:var(--accent);color:#fff}
+.msg.a{background:var(--surface2)}
+.toast{background:#1B1C1A;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #006398;outline-offset:2px}
+@media(max-width:1023px){
+ .shell{display:block}
+ aside#side{position:sticky;top:0;z-index:10;height:auto;min-height:0;flex-direction:row;align-items:center;gap:10px;margin:0;padding:10px 16px;background:var(--surface);border-right:0;border-bottom:1px solid var(--line)}
+ .logo{padding:0;flex:none}.logo span{display:none}
+ nav#nav{flex-direction:row;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none;gap:4px}
+ nav#nav::-webkit-scrollbar{display:none}
+ nav button{padding:8px 11px;font-size:13px}
+ .side-foot{margin:0;display:flex;align-items:center;flex:none;gap:7px}
+ .aistat{padding:8px}.aistat span{display:none}
+ .lang button{padding:6px 8px}
+ main#app{padding:26px 22px 60px}
+}
+@media(max-width:600px){
+ aside#side{padding:9px 12px;gap:8px}.logo i{width:34px;height:34px;border-radius:10px}
+ nav button{padding:7px 9px;font-size:12px}
+ .side-foot{gap:5px}.aistat{padding:7px}
+ main#app{padding:20px 16px 48px}
+ .hero2{border-radius:18px;padding:24px 19px;margin-bottom:20px}
+ .hero2 h1{font-size:29px;max-width:16ch}.hero2 p{font-size:14px;padding-right:0}
+ .sticker{position:static;display:inline-block;margin-bottom:18px}
+ .askbar{gap:4px}.askbar input{padding:10px 8px}.askbar .btn{padding:9px 11px}
+ .mods{grid-template-columns:1fr}.two{grid-template-columns:1fr}.panel{padding:17px}
+ .stats{gap:9px}.stat{min-width:0;padding:13px}
+ .bar-r{grid-template-columns:minmax(75px,110px) 1fr 28px;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}</style>
+<div class="shell">
+<aside id="side"><div class="logo" id="logo"><i>Б</i><span>BIRTUTAS <b>AI</b></span></div><nav id="nav" aria-label="Menu"></nav><div class="side-foot"><div class="aistat" id="aistat"></div><div class="lang" id="lang"></div></div></aside>
+<main id="app"></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script>
+
+const T={
+kk:{
+ n_home:'Басты бет',n_ask:'ЖИ-көмекші',ask_h:'ЖИ-көмекші',ask_lead:'Жатақхана ережелері, орналасу, байланыс туралы сұраңыз. Жауап тек ресми базадан беріледі.',ask_ph:'Сұрағыңызды жазыңыз…',ask_btn:'Жіберу',ask_busy:'Жауап дайындалуда…',ask_src:'Дереккөз',ask_none:'Базада нақты жауап жоқ. Комендантқа жүгініңіз.',ask_hello:'Сәлем! Жатақхана ережелері, нәрселердің орналасуы және байланыстар туралы сұраңыз.',n_report:'Хабарлау',n_mine:'Өтініштерім',n_duty:'Кезекшілік',n_notices:'Хабарландыру',n_admin:'Әкімшілік',
+ hero_h:'Жатақхана өмірі бір жүйеде',hero_l:'Студент мәселені хабарлайды, ЖИ санаттап, шұғылдығын бағалайды, ал кезекшілік пен тазалық әділ кестемен жүреді. Комендант барлығын бір панельден көреді.',
+ hero_b1:'Мәселені хабарлау',hero_b2:'Кезекшілік кестесі',
+ you:'Сіздің бөлмеңіз',myopen:'Ашық өтініштер',nextduty:'Келесі кезекшілік',none_duty:'Кезекшілік жоқ',news:'Соңғы хабарландыру',
+ mods_h:'Жүйенің 8 мүмкіндігі',
+ m:[['Тұрмыстық мәселелерді анықтайды','Өтініш мәтінінен мәселе түрін ЖИ өзі жіктейді.','ЖИ талдаған өтініш: '],['Басымдық бойынша бөледі','Шұғылдық деңгейін анықтап, жауапты бөлімге бағыттайды.','Шұғыл ашық өтініш: '],['Кезекшілік кестесін құрады','Қабат бойынша әділ, кезекпен бөлінген кесте.','Осы аптада міндет: '],['Тазалықты бақылайды','Орындалуды тіркейді, орындалмағаны туралы ескертеді.','Орындалу: '],['Буллингті анықтауға көмектеседі','Құпия өтініштегі қауіп белгісін маманға жеткізеді.','Құпия өтініш: '],['Ақпарат алмасуды ұйымдастырады','Хабарландырулар мен өзгерістер бір жерде.','Хабарландыру: '],['Қайталанатын мәселелерді талдайды','Жиі мәселелер мен статистикалық есеп.','Қайталанған топ: '],['Нәтижені бақылайды','Өтініш кезеңдері және студентке хабарлама.','Менің ашық өтінішім: ']],
+ tag:'Жатақханадағы өтініштер бір жерде',
+ h_report:'Жатақханадағы мәселені хабарлаңыз',lead_report:'Сипаттаңыз, ЖИ санатын, шұғылдығын және жауапты бөлімді анықтайды. Статусын нөмір бойынша қадағалайсыз. Анонимді режим бар.',
+ cat:'Мәселе санаты',cat_ph:'Санатты таңдаңыз',dorm:'Корпус',floor:'Қабат',room:'Бөлме',room_ph:'мыс., 305',desc:'Не болды?',desc_ph:'Мысалы: розетка ұшқын шығарып, жарық өшіп қалды',desc_hint:'Кемі 10 таңба. Қанша уақыт болғанын жазсаңыз, ЖИ дәлірек бағалайды.',
+ photo:'Фото (қажет болса)',anon:'Анонимді хабарлау',anon_d:'Атыңыз әкімшілік тізімінде көрінбейді. Нөмір арқылы статусты көре аласыз.',contact:'Байланыс (міндетті емес)',contact_ph:'Телефон немесе email',
+ send:'Жіберу',analyzing:'ЖИ өтінішті талдап жатыр…',how:'Қалай жұмыс істейді',
+ s1:'Мәселені сипаттайсыз',s1d:'Санат, орын және мәтін. Фото тіркеуге болады.',s2:'ЖИ талдайды',s2d:'Санат, шұғылдық деңгейі және жауапты бөлім ұсынылады.',s3:'Комендант тағайындайды',s3d:'ЖИ тек ұсыныс береді, шешімді қызметкер қабылдайды.',s4:'Статусты көресіз',s4d:'Қабылданды, жұмыс жүріп жатыр, шешілді.',
+ privacy:'Қысым көрсету, қорлау, қорқыту туралы өтініштер құпия. ЖИ тек маманға қауіп белгісін береді, шешімді уәкілетті әлеуметтік маман қабылдайды. Комендант мәтінді көрмейді.',
+ sent:'Өтініш қабылданды',yourno:'Өтініш нөмірі',keepno:'Нөмірді сақтаңыз: статусты сол арқылы көресіз.',ai_sugg:'ЖИ ұсынысы',ai_conf:'Құпия өтініш жауапты әлеуметтік маманға жіберілді. ЖИ тек қауіп белгісін қойды, шешімді маман қабылдайды. Қауіпті жағдай болса, дереу комендантқа немесе 112-ге хабарласыңыз.',ai_fallback:'Резервтік режим: ЖИ қолжетімсіз, ережелер бойынша бағаланды.',ai_by:'Талдаған: Claude',question:'ЖИ нақтылау сұрағы',another:'Тағы өтініш жіберу',view_mine:'Менің өтініштерім',
+ urg:{low:'Төмен',medium:'Орташа',high:'Жоғары'},urg_l:'Шұғылдық',dept:'Бөлім',
+ cats:{electric:'Электр, розетка',water:'Су, құбыр, жылу',furniture:'Жиһаз',cleaning:'Тазалық, кезекшілік',noise:'Шу, тыныштық',other:'Басқа',confidential:'Қысым, қорлау (құпия)'},
+ depts:{electric:'Электрик',water:'Сантехник',furniture:'Жиһаз шебері',cleaning:'Тазалық қызметі',noise:'Комендант',other:'Комендант',confidential:'Әлеуметтік маман'},
+ st:{new:'Жаңа',accepted:'Қабылданды',progress:'Жұмыс жүріп жатыр',resolved:'Шешілді'},
+ mine_h:'Менің өтініштерім',mine_lead:'Осы құрылғыдан жіберілген өтініштер. Басқа құрылғыда нөмір бойынша іздеңіз.',find:'Нөмір бойынша іздеу',find_ph:'BA-0001',find_btn:'Іздеу',notfound:'Мұндай нөмір табылмады.',none:'Әзірге өтініш жоқ. «Хабарлау» бөлімінен жіберіңіз.',
+ rate:'Нәтижені бағалаңыз',rated:'Бағаңыз қабылданды',hist:'Тарих',notified:'студентке хабарлама жіберілді',
+ adm_h:'Әкімшілік панелі',adm_lead:'Комендант пен әлеуметтік маманға арналған жұмыс орны.',login:'Логин',pass:'Құпиясөз',enter:'Кіру',logout:'Шығу',bad:'Логин немесе құпиясөз қате.',
+ test:'Тестілік кіру (оқытушыға арналған)',role_k:'Комендант',role_s:'Әлеуметтік маман',
+ s_total:'Барлығы',s_new:'Жаңа',s_prog:'Жұмыста',s_done:'Шешілді',f_all:'Барлығы',assign:'Орындаушы',unassigned:'Тағайындалмаған',setst:'Статус',anon_l:'Аноним',demo:'үлгі',
+ staff:['Электрик Нұрлан','Сантехник Ерлан','Шебер Асқар','Тазалық қызметі'],saved:'Сақталды',floor_s:'қабат',
+ sub_req:'Өтініштер',sub_duty:'Кезекшілік',sub_stats:'Аналитика',sub_post:'Хабарландыру',sub_conf:'Құпия өтініштер',
+ conf_hidden:'Құпия өтініштер саны',conf_hidden_d:'Мәтінін тек әлеуметтік маман көреді.',
+ risk:'Қауіп белгісі',risk_l:{low:'төмен',medium:'орташа',high:'жоғары'},signals:'ЖИ байқаған белгілер',specialist_note:'ЖИ шешім қабылдамайды: маманға назар аудартады.',
+ duty_h:'Кезекшілік кестесі',duty_lead:'Қабат бойынша асүй, жуынатын бөлме және дәліз тазалығы. Кесте бөлмелер арасында әділ, кезекпен бөлінеді.',
+ myroom:'Менің бөлмем',myduties:'Менің міндеттерім',sched:'Қабат кестесі',week:'Апта',tasks:{kitchen:'Асүй',bath:'Жуынатын бөлме',corridor:'Дәліз'},
+ planned:'жоспарда',done:'орындалды',missed:'орындалмады',markdone:'Орындадым',cur:'ағымдағы',fair:'Әділдік: міндет саны',fair_d:'Әр бөлмеге түскен міндет саны (өткен және болашақ апталар).',
+ warn_miss:'Орындалмаған міндет бар:',all_ok:'Орындалмаған міндет жоқ.',no_my:'Осы аптада сіздің бөлмеге міндет жоқ.',
+ d_gen:'Кестені қайта құру',d_away:'Кезекшіліктен босатылған бөлмелер',d_away_h:'Таңдалған бөлмелер жаңа кестеге кірмейді (қонақта, сынақ, жөндеу).',d_rate:'Орындалу',d_remind:'Ескерту жіберу',d_regen:'Болашақ 4 апта қайта құрылды',d_ok:'Растау',d_mis_h:'Орындалмаған міндеттер',
+ note_miss:(r,k,w)=>`${r} бөлмесі: «${k}» міндеті орындалмады (${w}). Тез орындаңыз.`,note_done:(r,k)=>`${r} бөлмесі «${k}» міндетін орындады`,note_status:(id,s)=>`${id} өтінішінің статусы жаңарды: ${s}`,
+ not_h:'Хабарландырулар',not_lead:'Әкімшілік хабарландырулары және сізге арналған жүйелік хабарламалар.',not_adm:'Жатақхана хабарландырулары',not_me:'Маған арналған хабарламалар',not_none:'Әзірге хабарлама жоқ.',pinned:'Маңызды',new_l:'жаңа',read_all:'Барлығын оқылды деп белгілеу',
+ post_h:'Хабарландыру жариялау',post_title:'Тақырып',post_body:'Мәтін',post_pin:'Маңызды деп белгілеу',post_tr:'ЖИ арқылы екінші тілге аударып жариялау',post_btn:'Жариялау',post_done:'Жарияланды',post_err:'Тақырып пен мәтінді толтырыңыз.',post_list:'Жарияланғандар',del:'Жою',
+ an_h:'Қайталанатын мәселелер',an_cat:'Санаттар бойынша',an_floor:'Қабаттар бойынша',an_rec:'Қайталанатын мәселелер',an_rec_n:'рет',an_rec_none:'Әзірге қайталанған мәселе жоқ.',an_res:'Орташа шешілу уақыты',an_hours:'сағ',an_rate:'Шешілген үлесі',an_duty:'Кезекшілік орындалуы',an_ai:'ЖИ есебін құру',an_ai_h:'Әкімшілікке есеп',an_ai_busy:'Есеп жасалып жатыр…',an_ai_ph:'Түймені басыңыз: ЖИ статистикаға қысқаша қорытынды мен ұсыныс жазады.',
+ rep_p:{cnt:'Барлығы',top:'Ең жиі',rec:'Қайталанған',slow:'Орташа шешу',sug:'Ұсыныс',sug_t:'қайталанатын санат бойынша профилактикалық тексеру жүргізу'},
+ hours_ago:'сағ бұрын'},
+ru:{
+ n_home:'Главная',n_ask:'ИИ-помощник',ask_h:'ИИ-помощник',ask_lead:'Спрашивайте о правилах, где что находится, контактах. Ответы только по официальной базе общежития.',ask_ph:'Напишите вопрос…',ask_btn:'Отправить',ask_busy:'Готовлю ответ…',ask_src:'Источник',ask_none:'В базе нет точного ответа. Обратитесь к коменданту.',ask_hello:'Здравствуйте! Спросите о правилах проживания, где что находится и контактах.',n_report:'Сообщить',n_mine:'Мои заявки',n_duty:'Дежурства',n_notices:'Объявления',n_admin:'Администрация',
+ hero_h:'Жизнь общежития в одной системе',hero_l:'Студент сообщает о проблеме, ИИ определяет категорию и срочность, а дежурства и уборка идут по справедливому графику. Комендант видит всё в одной панели.',
+ hero_b1:'Сообщить о проблеме',hero_b2:'График дежурств',
+ you:'Ваша комната',myopen:'Открытые заявки',nextduty:'Следующее дежурство',none_duty:'Дежурств нет',news:'Последнее объявление',
+ mods_h:'8 возможностей системы',
+ m:[['Выявляет бытовые проблемы','ИИ сам определяет тип проблемы по тексту заявки.','Заявок разобрано ИИ: '],['Делит по приоритету','Определяет срочность и направляет ответственному отделу.','Срочных открытых: '],['Составляет график дежурств','Справедливый график по этажам с чередованием.','Дежурств на этой неделе: '],['Контролирует чистоту','Фиксирует выполнение, предупреждает о невыполненном.','Выполнение: '],['Помогает выявлять буллинг','Передаёт специалисту сигнал из конфиденциальных заявок.','Конфиденциальных: '],['Организует обмен информацией','Объявления и изменения в одном месте.','Объявлений: '],['Анализирует повторяющиеся проблемы','Частые проблемы и статистический отчёт.','Повторяющихся групп: '],['Контролирует результат','Этапы заявки и уведомления студенту.','Мои открытые заявки: ']],
+ tag:'Заявки по общежитию в одном месте',
+ h_report:'Сообщите о проблеме в общежитии',lead_report:'Опишите, а ИИ определит категорию, срочность и ответственный отдел. Статус отслеживается по номеру. Есть анонимный режим.',
+ cat:'Категория проблемы',cat_ph:'Выберите категорию',dorm:'Корпус',floor:'Этаж',room:'Комната',room_ph:'напр., 305',desc:'Что случилось?',desc_ph:'Например: розетка искрит, свет отключился',desc_hint:'Минимум 10 символов. Если указать, как давно, ИИ оценит точнее.',
+ photo:'Фото (если нужно)',anon:'Сообщить анонимно',anon_d:'Ваше имя не будет видно в списке администрации. Статус можно смотреть по номеру.',contact:'Контакт (необязательно)',contact_ph:'Телефон или email',
+ send:'Отправить',analyzing:'ИИ анализирует заявку…',how:'Как это работает',
+ s1:'Вы описываете проблему',s1d:'Категория, место и текст. Можно приложить фото.',s2:'ИИ анализирует',s2d:'Предлагает категорию, уровень срочности и ответственный отдел.',s3:'Комендант назначает',s3d:'ИИ только предлагает, решение принимает сотрудник.',s4:'Вы видите статус',s4d:'Принято, в работе, решено.',
+ privacy:'Заявки о давлении, унижении и угрозах конфиденциальны. ИИ только передаёт специалисту сигнал риска, решение принимает уполномоченный социальный специалист. Комендант текст не видит.',
+ sent:'Заявка принята',yourno:'Номер заявки',keepno:'Сохраните номер: по нему вы увидите статус.',ai_sugg:'Предложение ИИ',ai_conf:'Конфиденциальная заявка передана социальному специалисту. ИИ лишь поставил отметку риска, решение принимает специалист. При опасности сразу сообщите коменданту или позвоните 112.',ai_fallback:'Резервный режим: ИИ недоступен, оценка по правилам.',ai_by:'Проанализировано: Claude',question:'Уточняющий вопрос ИИ',another:'Отправить ещё одну',view_mine:'Мои заявки',
+ urg:{low:'Низкая',medium:'Средняя',high:'Высокая'},urg_l:'Срочность',dept:'Отдел',
+ cats:{electric:'Электрика, розетки',water:'Вода, трубы, отопление',furniture:'Мебель',cleaning:'Уборка, дежурство',noise:'Шум, тишина',other:'Другое',confidential:'Давление, унижение (конфиденциально)'},
+ depts:{electric:'Электрик',water:'Сантехник',furniture:'Мастер по мебели',cleaning:'Служба уборки',noise:'Комендант',other:'Комендант',confidential:'Социальный специалист'},
+ st:{new:'Новая',accepted:'Принята',progress:'В работе',resolved:'Решена'},
+ mine_h:'Мои заявки',mine_lead:'Заявки, отправленные с этого устройства. С другого устройства ищите по номеру.',find:'Поиск по номеру',find_ph:'BA-0001',find_btn:'Найти',notfound:'Такой номер не найден.',none:'Пока нет заявок. Отправьте первую в разделе «Сообщить».',
+ rate:'Оцените результат',rated:'Оценка принята',hist:'История',notified:'студенту отправлено уведомление',
+ adm_h:'Панель администрации',adm_lead:'Рабочее место коменданта и социального специалиста.',login:'Логин',pass:'Пароль',enter:'Войти',logout:'Выйти',bad:'Неверный логин или пароль.',
+ test:'Тестовый вход (для преподавателя)',role_k:'Комендант',role_s:'Социальный специалист',
+ s_total:'Всего',s_new:'Новые',s_prog:'В работе',s_done:'Решено',f_all:'Все',assign:'Исполнитель',unassigned:'Не назначен',setst:'Статус',anon_l:'Аноним',demo:'пример',
+ staff:['Электрик Нурлан','Сантехник Ерлан','Мастер Аскар','Служба уборки'],saved:'Сохранено',floor_s:'этаж',
+ sub_req:'Заявки',sub_duty:'Дежурства',sub_stats:'Аналитика',sub_post:'Объявления',sub_conf:'Конфиденциальные',
+ conf_hidden:'Конфиденциальных заявок',conf_hidden_d:'Текст видит только социальный специалист.',
+ risk:'Сигнал риска',risk_l:{low:'низкий',medium:'средний',high:'высокий'},signals:'Что заметил ИИ',specialist_note:'ИИ не принимает решение: он обращает внимание специалиста.',
+ duty_h:'График дежурств',duty_lead:'Уборка кухни, санузла и коридора по этажам. График делится между комнатами справедливо и по очереди.',
+ myroom:'Моя комната',myduties:'Мои дежурства',sched:'График этажа',week:'Неделя',tasks:{kitchen:'Кухня',bath:'Санузел',corridor:'Коридор'},
+ planned:'в плане',done:'выполнено',missed:'не выполнено',markdone:'Выполнил(а)',cur:'текущая',fair:'Справедливость: число дежурств',fair_d:'Сколько дежурств выпало каждой комнате (прошлые и будущие недели).',
+ warn_miss:'Есть невыполненное дежурство:',all_ok:'Невыполненных дежурств нет.',no_my:'На этой неделе для вашей комнаты дежурств нет.',
+ d_gen:'Пересоздать график',d_away:'Комнаты, освобождённые от дежурств',d_away_h:'Выбранные комнаты не попадут в новый график (в гостях, сессия, ремонт).',d_rate:'Выполнение',d_remind:'Отправить напоминание',d_regen:'Ближайшие 4 недели пересозданы',d_ok:'Подтвердить',d_mis_h:'Невыполненные дежурства',
+ note_miss:(r,k,w)=>`Комната ${r}: дежурство «${k}» не выполнено (${w}). Выполните как можно скорее.`,note_done:(r,k)=>`Комната ${r} выполнила дежурство «${k}»`,note_status:(id,s)=>`Статус заявки ${id} обновлён: ${s}`,
+ not_h:'Объявления',not_lead:'Объявления администрации и системные уведомления для вас.',not_adm:'Объявления общежития',not_me:'Уведомления для меня',not_none:'Пока уведомлений нет.',pinned:'Важное',new_l:'новое',read_all:'Отметить всё прочитанным',
+ post_h:'Опубликовать объявление',post_title:'Заголовок',post_body:'Текст',post_pin:'Отметить как важное',post_tr:'Перевести ИИ на второй язык и опубликовать',post_btn:'Опубликовать',post_done:'Опубликовано',post_err:'Заполните заголовок и текст.',post_list:'Опубликованные',del:'Удалить',
+ an_h:'Повторяющиеся проблемы',an_cat:'По категориям',an_floor:'По этажам',an_rec:'Повторяющиеся проблемы',an_rec_n:'раз',an_rec_none:'Повторяющихся проблем пока нет.',an_res:'Среднее время решения',an_hours:'ч',an_rate:'Доля решённых',an_duty:'Выполнение дежурств',an_ai:'Составить отчёт ИИ',an_ai_h:'Отчёт для администрации',an_ai_busy:'Отчёт составляется…',an_ai_ph:'Нажмите кнопку: ИИ кратко опишет статистику и даст рекомендации.',
+ rep_p:{cnt:'Всего',top:'Чаще всего',rec:'Повторяются',slow:'Среднее решение',sug:'Рекомендация',sug_t:'провести профилактический осмотр по повторяющейся категории'},
+ hours_ago:'ч назад'}};
+
+Object.assign(T.kk,{
+ n_lf:'Табылған заттар',n_survey:'Сауалнама',sub_survey:'Сауалнама',sub_kb:'Білім базасы',
+ ai_hero_h:'Жатақхана туралы бәрін ЖИ-ден сұраңыз',ai_hero_l:'Мәселені айтыңыз, ЖИ өтінішті өзі жасайды. Ереже, кезекшілік, жоғалған зат туралы да сұраңыз.',
+ ask_chips:['Розетка ұшқындап тұр, 305 бөлме','Тыныштық уақыты қашан?','Менің кезекшілігім қашан?','Қара зарядтағыш табылды ма?'],
+ ai_on:'ЖИ қосулы',ai_off:'ЖИ қолжетімсіз: резервтік режим',ai_chk:'ЖИ тексерілуде…',
+ mods:[['ЖИ-көмекші','Сұрақтарға жауап береді, өтініш жасайды, кезекшілік пен заттарды іздейді.','Негізгі жұмысты өзі атқарады: жауап береді және өтініш ашады'],['Өтінішті талдау','Мәселенің түрін, шұғылдығын анықтайды.','Санат, басымдық, жауапты бөлім және қайталанған өтініштерді табады'],['Басымдық бойынша бөлу','Комендантқа ең шұғыл мәселелер алдымен көрінеді.','Шұғылдықты бағалайды, жауап жобасын жазады'],['Кезекшілік кестесі','Қабат бойынша әділ, кезекпен бөлінген кесте.','Кесте туралы сұраққа жауап береді, ескертеді'],['Тазалық бақылауы','Орындалуы тіркеледі, орындалмағаны туралы ескерту жіберіледі.','Чатта кезекшілік статусын айтады'],['Табылған заттар бюросы','Жоғалған және табылған заттарды біріктіреді.','Сипаттамадан белгілерді шығарады, иесін іздейді'],['Буллинг сигналы','Құпия өтініш маманға жеткізіледі.','Қауіп деңгейін белгілейді, шешімді маман қабылдайды'],['Анонимді сауалнама','Студенттер аты-жөнін айтпай пікір қалдырады.','Жауаптарды оқып, тақырыптар мен ұсыныстар шығарады'],['Хабарландыру','Маңызды ақпарат бір жерде.','Екінші тілге аударады'],['Аналитика','Қайталанатын мәселелер мен статистика.','Әкімшілікке есеп жазады'],['Нәтижені бақылау','Өтініш кезеңдері және студентке хабарлама.','Студентке жауап жобасын жазады']],
+ mods_h2:'ЖИ жүйеде не істейді',open_l:'Ашу',
+ chat_clear:'Тазалау',tl:{find_lost_items:'Табылған заттар',get_my_duty:'Кезекшілік',get_my_requests:'Өтініштерім',get_notices:'Хабарландырулар',create_request:'Өтініш жасады'},chat_created:'Өтініш құрылды',chat_fb:'Резервтік режим: ЖИ қолжетімсіз, жауап базадан алынды.',chat_by:'Claude',
+ dup:'Ұқсас ашық өтініш бар',
+ reply_ai:'ЖИ жауап жобасы',reply_ph:'Студентке жауап…',reply_send:'Студентке жіберу',
+ lf_h:'Табылған заттар бюросы',lf_lead:'Жоғалған не табылған затты өз сөзіңізбен сипаттаңыз. ЖИ белгілерін шығарып, қазақша, орысша сипаттамалар арасынан сәйкесін іздейді.',
+ lf_found:'Табылды',lf_lost:'Жоғалды',lf_all:'Барлығы',lf_open:'Ашық',lf_add:'Хабарландыру қосу',lf_title:'Зат атауы',lf_title_ph:'мыс., қара қапшық',lf_desc:'Сипаттама',lf_desc_ph:'түсі, бренді, ерекше белгілері',lf_place:'Қайда',lf_place_ph:'мыс., 3 қабат асүй',lf_contact:'Байланыс',lf_post:'Жариялау',lf_err:'Атауын, сипаттамасын және орнын толтырыңыз.',lf_busy:'ЖИ белгілерді шығарып, сәйкестік іздеп жатыр…',lf_match_h:'ЖИ табылған сәйкестіктер',lf_none:'Әзірге хабарландыру жоқ.',lf_nomatch:'Сәйкес зат табылмады.',lf_find_owner:'ЖИ иесін іздейді',lf_find_item:'ЖИ затты іздейді',lf_returned:'Қайтарылды',lf_mark:'Қайтарылды деп белгілеу',lf_score:'сәйкестік',lf_posted:'Жарияланды',
+ sv_h:'Анонимді сауалнама',sv_lead:'Аты-жөніңіз, құрылғыңыз сақталмайды. Жауаптарды ЖИ жинақтап талдайды, жеке жауап ешкімге жеке көрсетілмейді.',sv_comment:'Өз сөзіңізбен (міндетті емес)',sv_send:'Жіберу',sv_thanks:'Рахмет! Жауабыңыз анонимді сақталды.',sv_err:'Кемінде 3 сұраққа жауап беріңіз.',sv_again:'Қайта толтыру',sv_n:'Қатысушылар',
+ qs:[{id:'p',t:'m',q:'Жатақханада қандай мәселелер жиі кездеседі?',o:[['noise','Шу'],['water','Су, құбыр, жылу'],['electric','Электр'],['furniture','Жиһаз'],['cleaning','Тазалық'],['neighbors','Көршілермен қатынас']]},{id:'w',t:'s',q:'Мәселені қалай хабарлайсыз?',o:[['commandant','Комендантқа жеке'],['chat','Чатта жазамын'],['selfsolve','Өзім шешемін'],['none','Хабарламаймын']]},{id:'s',t:'s',q:'Соңғы мәселе қанша уақытта шешілді?',o:[['sameday','Сол күні'],['1-3','1–3 күнде'],['week','Бір аптада'],['more','Одан ұзақ'],['never','Шешілген жоқ']]},{id:'c',t:'n',q:'Өтініштің статусын біле аласыз ба? (1–5)'},{id:'d',t:'s',q:'Кезекшілік әділ ұйымдастырылған ба?',o:[['yes','Иә'],['no','Жоқ'],['idk','Білмеймін']]},{id:'x',t:'s',q:'Қысым көрсету жағдайы болды ма?',o:[['none','Көрген жоқпын'],['saw','Көрдім, айтпадым'],['reported_noeffect','Айттым, өзгеріс болмады'],['resolved','Айттым, шешілді'],['nosay','Жауап бергім келмейді']]},{id:'u',t:'s',q:'Мұндай ЖИ-сайтты қолданар ма едіңіз?',o:[['must','Міндетті түрде'],['ifconv','Ыңғайлы болса'],['enough','Қазіргі тәсіл жеткілікті'],['distrust','ЖИ-ге сенбеймін']]}],
+ as_h:'Сауалнаманың ЖИ талдауы',as_demo:'Демо жауаптар қосылған (үлгі). Нақты жауаптар түскен соң талдау автоматты жаңарады.',as_run:'ЖИ талдау жасау',as_busy:'ЖИ жауаптарды оқып жатыр…',as_sum:'Қорытынды',as_sent:'Көңіл-күй',as_pos:'Оң',as_neu:'Бейтарап',as_neg:'Теріс',as_themes:'Негізгі тақырыптар',as_risks:'Назар аударатын тәуекелдер',as_rec:'Ұсыныстар',as_none:'Талдау әлі жасалмаған.',as_cnt:'Жауап саны',as_by:'Талдаған: Claude',as_fb:'Резервтік режим: ЖИ қолжетімсіз, кілт сөздер бойынша.',as_raw:'Жауаптар бойынша',
+ kb_h:'Жатақхана білім базасы',kb_warn:'Базадағы деректер үлгі: нақты жатақхана ережелерімен ауыстырыңыз. ЖИ-көмекші жауаптарды тек осы базадан алады.',kb_title:'Тақырып',kb_text:'Мәтін',kb_add:'Қосу',kb_base:'базалық',kb_custom:'өзіңіздікі',kb_import_h:'Ереже мәтінін қойыңыз',kb_import_ph:'Ережелердің мәтінін осында қойыңыз…',kb_import:'ЖИ бөліп құрылымдайды',kb_done:'Базаға қосылды',kb_err:'Тақырып пен мәтінді толтырыңыз.'
+});
+Object.assign(T.ru,{
+ n_lf:'Бюро находок',n_survey:'Опрос',sub_survey:'Опрос',sub_kb:'База знаний',
+ ai_hero_h:'Спросите ИИ обо всём в общежитии',ai_hero_l:'Опишите проблему, и ИИ сам оформит заявку. Спрашивайте о правилах, дежурствах и потерянных вещах.',
+ ask_chips:['Искрит розетка, комната 305','Когда тихий час?','Когда моё дежурство?','Нашёлся чёрный зарядник?'],
+ ai_on:'ИИ работает',ai_off:'ИИ недоступен: резервный режим',ai_chk:'Проверяем ИИ…',
+ mods:[['ИИ-помощник','Отвечает на вопросы, оформляет заявки, ищет дежурства и вещи.','Делает основную работу сам: отвечает и открывает заявки'],['Разбор заявок','Определяет тип и срочность проблемы.','Категория, приоритет, отдел и поиск повторных заявок'],['Приоритет заявок','Коменданту сначала видны самые срочные.','Оценивает срочность, пишет черновик ответа'],['График дежурств','Справедливый график по этажам с чередованием.','Отвечает на вопросы о графике, напоминает'],['Контроль уборки','Фиксирует выполнение и предупреждает о невыполненном.','Сообщает статус дежурств в чате'],['Бюро находок','Объединяет потерянные и найденные вещи.','Выделяет признаки из описания, ищет владельца'],['Сигнал о буллинге','Конфиденциальная заявка идёт специалисту.','Отмечает уровень риска, решение принимает специалист'],['Анонимный опрос','Студенты оставляют мнение без имени.','Читает ответы, выделяет темы и рекомендации'],['Объявления','Важная информация в одном месте.','Переводит на второй язык'],['Аналитика','Повторяющиеся проблемы и статистика.','Пишет отчёт для администрации'],['Контроль результата','Этапы заявки и уведомления студенту.','Пишет студенту черновик ответа']],
+ mods_h2:'Что делает ИИ в системе',open_l:'Открыть',
+ chat_clear:'Очистить',tl:{find_lost_items:'Бюро находок',get_my_duty:'Дежурства',get_my_requests:'Мои заявки',get_notices:'Объявления',create_request:'Создал заявку'},chat_created:'Заявка создана',chat_fb:'Резервный режим: ИИ недоступен, ответ взят из базы.',chat_by:'Claude',
+ dup:'Есть похожая открытая заявка',
+ reply_ai:'Черновик ответа от ИИ',reply_ph:'Ответ студенту…',reply_send:'Отправить студенту',
+ lf_h:'Бюро находок',lf_lead:'Опишите потерянную или найденную вещь своими словами. ИИ выделит признаки и найдёт совпадения среди описаний на русском и казахском.',
+ lf_found:'Найдено',lf_lost:'Потеряно',lf_all:'Все',lf_open:'Открытые',lf_add:'Добавить объявление',lf_title:'Название вещи',lf_title_ph:'напр., чёрная сумка',lf_desc:'Описание',lf_desc_ph:'цвет, бренд, особые приметы',lf_place:'Где',lf_place_ph:'напр., кухня 3 этажа',lf_contact:'Контакт',lf_post:'Опубликовать',lf_err:'Заполните название, описание и место.',lf_busy:'ИИ выделяет признаки и ищет совпадения…',lf_match_h:'Совпадения, найденные ИИ',lf_none:'Пока объявлений нет.',lf_nomatch:'Подходящих вещей не найдено.',lf_find_owner:'ИИ ищет владельца',lf_find_item:'ИИ ищет вещь',lf_returned:'Возвращено',lf_mark:'Отметить возвращённым',lf_score:'совпадение',lf_posted:'Опубликовано',
+ sv_h:'Анонимный опрос',sv_lead:'Имя и устройство не сохраняются. Ответы собирает и анализирует ИИ, отдельные ответы никому не показываются по отдельности.',sv_comment:'Своими словами (необязательно)',sv_send:'Отправить',sv_thanks:'Спасибо! Ваш ответ сохранён анонимно.',sv_err:'Ответьте минимум на 3 вопроса.',sv_again:'Заполнить заново',sv_n:'Участников',
+ qs:[{id:'p',t:'m',q:'Какие проблемы чаще всего бывают в общежитии?',o:[['noise','Шум'],['water','Вода, трубы, отопление'],['electric','Электрика'],['furniture','Мебель'],['cleaning','Чистота'],['neighbors','Отношения с соседями']]},{id:'w',t:'s',q:'Как вы сообщаете о проблеме?',o:[['commandant','Лично коменданту'],['chat','Пишу в чат'],['selfsolve','Решаю сам(а)'],['none','Не сообщаю']]},{id:'s',t:'s',q:'За какое время решили последнюю проблему?',o:[['sameday','В тот же день'],['1-3','За 1–3 дня'],['week','За неделю'],['more','Дольше'],['never','Не решена']]},{id:'c',t:'n',q:'Вы знаете статус своей заявки? (1–5)'},{id:'d',t:'s',q:'Дежурства организованы справедливо?',o:[['yes','Да'],['no','Нет'],['idk','Не знаю']]},{id:'x',t:'s',q:'Сталкивались с давлением или унижением?',o:[['none','Не видел(а)'],['saw','Видел(а), не сообщил(а)'],['reported_noeffect','Сообщил(а), ничего не изменилось'],['resolved','Сообщил(а), решилось'],['nosay','Не хочу отвечать']]},{id:'u',t:'s',q:'Пользовались бы таким ИИ-сайтом?',o:[['must','Обязательно'],['ifconv','Если удобно'],['enough','Хватает текущего способа'],['distrust','Не доверяю ИИ']]}],
+ as_h:'ИИ-анализ опроса',as_demo:'Добавлены демо-ответы (пример). Когда придут настоящие, анализ обновится автоматически.',as_run:'Составить анализ ИИ',as_busy:'ИИ читает ответы…',as_sum:'Итог',as_sent:'Настроение',as_pos:'Позитивное',as_neu:'Нейтральное',as_neg:'Негативное',as_themes:'Основные темы',as_risks:'Риски, на которые стоит обратить внимание',as_rec:'Рекомендации',as_none:'Анализ ещё не составлен.',as_cnt:'Ответов',as_by:'Проанализировано: Claude',as_fb:'Резервный режим: ИИ недоступен, анализ по ключевым словам.',as_raw:'По ответам',
+ kb_h:'База знаний общежития',kb_warn:'Данные в базе примерные: замените их реальными правилами вашего общежития. ИИ-помощник отвечает только по этой базе.',kb_title:'Заголовок',kb_text:'Текст',kb_add:'Добавить',kb_base:'базовая',kb_custom:'ваша',kb_import_h:'Вставьте текст правил',kb_import_ph:'Вставьте сюда текст правил общежития…',kb_import:'ИИ разберёт на записи',kb_done:'Добавлено в базу',kb_err:'Заполните заголовок и текст.'
+});
+
+const KEY='birtutas_v3';
+const DAY=864e5;
+const ST=['new','accepted','progress','resolved'];
+const CATS=['electric','water','furniture','cleaning','noise','other','confidential'];
+const TASKS=['kitchen','bath','corridor'];
+const ACCOUNTS={komendant:{pw:'birtutas2026',role:'k'},maman:{pw:'birtutas2026',role:'s'}};
+let S,mem=null;
+let draft={cat:'',floor:'3',dorm:'A',room:'',desc:'',anon:false,contact:'',photo:''};
+let ui={chat:[],view:'home',sub:'req',busy:false,last:null,filter:'all',find:'',found:undefined,err:'',dutyKey:null,report:'',reportBusy:false,postErr:'',postBusy:false,postDraft:{title:'',body:'',pin:false,tr:true}};
+
+const ago=h=>Date.now()-h*3600e3;
+function monday(ts){const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()-((d.getDay()+6)%7)*DAY}
+const roomsOf=(dorm,floor)=>Array.from({length:8},(_,i)=>`${floor}0${i+1}`);
+function assignWeek(D,key,start){
+  const rooms=roomsOf(key[0],key.slice(1)).filter(r=>!D.away.includes(r));
+  const c=Object.fromEntries(rooms.map(r=>[r,0])),last=Object.fromEntries(rooms.map(r=>[r,-1]));
+  D.weeks.forEach((w,i)=>w.items.forEach(it=>{if(it.room in c){c[it.room]++;last[it.room]=i}}));
+  const used=new Set(),items=[];
+  TASKS.forEach(task=>{const r=rooms.filter(x=>!used.has(x)).sort((a,b)=>c[a]-c[b]||last[a]-last[b]||a.localeCompare(b))[0];if(r){used.add(r);items.push({task,room:r,status:'planned'})}});
+  D.weeks.push({start,items});
+}
+function regenFuture(key){
+  const D=S.duty[key]||(S.duty[key]={weeks:[],away:[]});const m=monday(Date.now());
+  D.weeks=D.weeks.filter(w=>w.start<=m);
+  const have=new Set(D.weeks.map(w=>w.start));
+  if(!have.has(m))assignWeek(D,key,m);
+  for(let k=1;k<=4;k++)assignWeek(D,key,m+k*7*DAY);
+}
+function seed(){
+  const mk=(n,cat,urg,desc,floor,room,h,st,extra)=>Object.assign({id:'BA-'+String(n).padStart(4,'0'),cat,urg,dept:cat,desc,floor,dorm:'A',room,anon:false,created:ago(h),status:st,staff:'',conf:false,demo:true,summary:'',source:'ai',history:[{s:'new',t:ago(h)}].concat(st==='resolved'?[{s:'accepted',t:ago(h-1)},{s:'progress',t:ago(h-3)},{s:'resolved',t:ago(h-Math.min(h-1,20))}]:st!=='new'?[{s:st,t:ago(h-2)}]:[])},extra||{});
+  const reqs=[
+    mk(1,'water','high','Ваннада кран ағып тұр, еденге су жиналды','2','214',30,'progress'),
+    mk(2,'electric','medium','Розетка жұмыс істемейді, зарядтау мүмкін емес','3','305',20,'accepted'),
+    mk(3,'noise','low','Түнде 1-ден кейін көрші бөлмеде қатты музыка','3','306',9,'new'),
+    mk(4,'furniture','low','Үстелдің тартпасы сынған','1','112',60,'resolved'),
+    mk(5,'confidential','high','Бөлмелес мені үнемі қорлап, заттарымды тастап жібереді. Қорқамын, айтқым келмейді.','2','218',4,'new',{anon:true,conf:true,source:'conf',risk:'high',signals:['қайталанатын қорлау','қорқыныш сезімі','мүлікке қол сұғу'],summary:'Бөлмелесінен қайталанатын қысым және қорқыныш туралы.'}),
+    mk(6,'electric','high','Электр щитінен ұшқын шықты, иіс бар','3','303',70,'resolved'),
+    mk(7,'electric','medium','Дәліздегі жарық жанбайды','3','308',50,'resolved'),
+    mk(8,'electric','low','Лампочка күйіп кетті','3','301',26,'new'),
+    mk(9,'water','medium','Батарея жылы емес, бөлме суық','2','207',44,'progress'),
+    mk(10,'water','high','Құбыр жарылып, су басып жатыр','2','211',80,'resolved'),
+    mk(11,'cleaning','low','Асүйде қоқыс шығарылмаған','4','404',15,'new'),
+    mk(12,'furniture','low','Орындық сынған','4','402',90,'resolved'),
+    mk(13,'noise','medium','Дәлізде түнде қатты дауыс','3','305',33,'accepted')
+  ];
+  const duty={};
+  const D={weeks:[],away:[]};duty.A3=D;
+  const m=monday(Date.now());
+  assignWeek(D,'A3',m-7*DAY);assignWeek(D,'A3',m);
+  D.weeks[0].items[0].status='done';D.weeks[0].items[0].doneAt=m-3*DAY;
+  D.weeks[0].items[1].status='done';D.weeks[0].items[1].doneAt=m-2*DAY;
+  D.weeks[1].items[0].status='done';D.weeks[1].items[0].doneAt=m+DAY;
+  const prevS=S;S={duty};regenFuture('A3');S=prevS;
+  return {lang:'kk',counter:13,mine:[],ratings:{},admin:null,reqs,duty,my:{dorm:'A',floor:'3',room:'305'},
+    notices:[{id:'n1',t:ago(5),pin:true,kk:{title:'Су өшірілетін уақыт',body:'Ертең 10:00–13:00 аралығында 2-қабатта су өшіріледі: құбыр жөнделеді.'},ru:{title:'Отключение воды',body:'Завтра с 10:00 до 13:00 на 2 этаже отключат воду: ремонт труб.'}},
+      {id:'n2',t:ago(48),pin:false,kk:{title:'Кезекшілік кестесі жаңарды',body:'Осы аптадан бастап кезекшілік қабат бойынша әділ кезекпен бөлінеді.'},ru:{title:'График дежурств обновлён',body:'С этой недели дежурства распределяются по этажам справедливо и по очереди.'}}],
+    notes:[],seen:0,lf:seedLF(),survey:seedSurvey(),kbx:[]};
+}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return mem||seed()}
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load();
+const t=()=>T[S.lang];
+const myId=()=>`${S.my.dorm}-${S.my.room}`;
+const dKey=(d,f)=>d+f;
+
+function h(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(String(k)))}return e}
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2400)}
+function fmt(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`}
+function fmtD(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.${p(d.getMonth()+1)}`}
+const wLabel=w=>fmtD(w.start)+'–'+fmtD(w.start+6*DAY);
+const eff=(it,w)=>it.status==='done'?'done':(Date.now()>w.start+7*DAY?'missed':'planned');
+const LS=(o)=>o[S.lang]||o.kk||o.ru;
+function note(to,kk,ru,type){S.notes.unshift({id:'x'+Date.now()+Math.random().toString(36).slice(2,6),t:Date.now(),to,type,kk,ru})}
+/* missed-duty warnings are generated once per item */
+function syncDutyNotes(){
+  let ch=false;
+  for(const [key,D] of Object.entries(S.duty))for(const w of D.weeks)for(const it of w.items){
+    if(eff(it,w)==='missed'&&!it.noted){it.noted=true;ch=true;const rid=`${key[0]}-${it.room}`;
+      note('room:'+rid,T.kk.note_miss(it.room,T.kk.tasks[it.task],wLabel(w)),T.ru.note_miss(it.room,T.ru.tasks[it.task],wLabel(w)),'duty')}}
+  if(ch)save();
+}
+
+/* ---------- AI ---------- */
+const CONF_RE=/буллинг|булл|қорла|қорқыт|жәбірле|ұрып|ұрды|унижа|оскорб|угрож|издева|избива|избил|травл|харас|насили|боюсь|қорқамын/i;
+function rulesClassify(text,cat){
+  const s=text.toLowerCase();let c=cat;
+  if(!CATS.includes(c)||c==='other'){
+    if(/розетк|жарық|электр|свет|искр|ток|щит/.test(s))c='electric';
+    else if(/кран|су |құбыр|жылу|батаре|вод|труб|течет|отоплен/.test(s))c='water';
+    else if(/үстел|орындық|шкаф|кереует|мебел|стол|стул|кровать|сынған|тартпа/.test(s))c='furniture';
+    else if(/таза|кір|уборк|дежур|грязн|мусор|қоқыс/.test(s))c='cleaning';
+    else if(/шу|музыка|шум|громк|тыныштық|дауыс/.test(s))c='noise';
+    else c='other';
+  }
+  let u='low';
+  if(/ұшқын|жанып|өрт|су басып|ағып|жарылып|искр|горит|пожар|затопл|потоп|дым|иіс/.test(s))u='high';
+  else if(/жұмыс істемейді|сынған|не работает|сломан|протека|холодно|суық|жанбайды/.test(s))u='medium';
+  return {category:c,urgency:u,department:c,summary:text.slice(0,120),question:null,source:'rules'};
+}
+/* ---------- AI layer: 1) own server function /api/ai (Claude API, key stays on server) 2) Claude inside claude.ai preview 3) rules ---------- */
+const AI={via:null,checked:false,err:''};
+const AI_ERR={
+  kk:{file:'файл компьютерден ашылған, сайтты Vercel арқылы ашыңыз',noapi:'/api/ai сервері табылмады',nokey:'Vercel-де ANTHROPIC_API_KEY орнатылмаған'},
+  ru:{file:'файл открыт с компьютера, откройте сайт через Vercel',noapi:'сервер /api/ai не найден',nokey:'в Vercel не задан ANTHROPIC_API_KEY'}};
+const aiErrText=()=>AI.err?(AI_ERR[S.lang][AI.err]||AI.err):'';
+function paintAI(){
+  const el=document.getElementById('aistat');if(!el)return;const L=t();
+  el.className='aistat '+(!AI.checked?'':AI.via?'on':'off');
+  const txt=!AI.checked?L.ai_chk:AI.via?L.ai_on+(AI.via==='api'?': Claude API':': Claude'):L.ai_off+(AI.err?' ('+aiErrText()+')':'');
+  el.title=txt;
+  el.replaceChildren(h('i'),h('span',null,txt));
+}
+async function apiCall(body,ms){
+  if(location.protocol==='file:'){AI.err='file';throw new Error('file')}
+  const ac=new AbortController();const to=setTimeout(()=>ac.abort(),ms||30000);
+  try{
+    let r;
+    try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal})}
+    catch(e){AI.err='noapi';throw e}
+    if(!r.ok){
+      let msg='HTTP '+r.status;
+      try{const j=await r.json();const e=j&&j.error;msg=(e&&(e.message||(typeof e==='string'?e:'')))||msg}catch(e){}
+      AI.err=r.status===404?'noapi':/ANTHROPIC_API_KEY/.test(msg)?'nokey':msg.slice(0,140);
+      throw new Error(msg);
+    }
+    const j=await r.json();AI.err='';return j;
+  }finally{clearTimeout(to)}
+}
+async function getSample(){try{return await window.claude?.use?.('sample')}catch(e){return null}}
+async function askText(prompt,opt){
+  opt=opt||{};
+  try{
+    const j=await apiCall({messages:[{role:'user',content:prompt}],tier:opt.tier||'quick',max_tokens:opt.max||900});
+    const tx=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    if(tx){AI.via='api';AI.checked=true;paintAI();return tx}
+  }catch(e){}
+  const sample=await getSample();
+  if(sample){
+    const ac=new AbortController();const to=setTimeout(()=>ac.abort(),30000);
+    try{const r=await sample(prompt,{modelTier:'quick',signal:ac.signal,cache:false});if(r&&r.text){AI.via='sample';AI.checked=true;paintAI();return String(r.text)}}catch(e){}finally{clearTimeout(to)}
+  }
+  AI.via=null;AI.checked=true;paintAI();return null;
+}
+async function askJson(prompt){
+  const tx=await askText(prompt+'\nReturn ONLY valid JSON, without code fences or commentary.',{max:1500});
+  if(!tx)return null;
+  try{const m=tx.match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m?m[0]:tx)}catch(e){return null}
+}
+async function pingAI(){
+  if(location.protocol==='file:')AI.err='file';
+  else try{const r=await fetch('/api/ai');if(r.status===404)AI.err='noapi';else{const j=await r.json();if(j&&j.ok){AI.via='api';AI.err=''}else AI.err='nokey'}}catch(e){AI.err='noapi'}
+  if(!AI.via&&await getSample())AI.via='sample';
+  AI.checked=true;paintAI();
+}
+
+async function analyze(text,cat,room){
+  const base=rulesClassify(text,cat);
+  const lang=S.lang==='kk'?'Kazakh':'Russian';
+  const same=S.reqs.filter(r=>!r.conf&&open(r)&&r.dorm===draft.dorm&&r.floor===draft.floor).slice(0,12).map(r=>`${r.id}: ${r.desc.slice(0,110)} [room ${r.room}]`).join('\n')||'none';
+  const r=await askJson(`You are BIRTUTAS AI, an intake assistant for a student dormitory in Kazakhstan. A student submitted a maintenance or living-conditions report. Analyse it.
+Return ONLY a JSON object with keys:
+"category": one of electric, water, furniture, cleaning, noise, other
+"urgency": one of low, medium, high (high = safety risk: sparks, flooding, no heating in winter, gas smell, fire; medium = something important does not work; low = comfort issue)
+"department": one of electric, water, furniture, cleaning, noise, other (department that should handle it: electrician, plumber, furniture repairer, cleaning service, commandant)
+"summary": one short sentence in ${lang} restating the problem for staff
+"question": one short clarifying question in ${lang} if key info is missing (when it started, exact place, how many rooms affected), otherwise null
+"duplicate_of": the id of an existing open report from the list below that describes the SAME problem in the same place, otherwise null
+Student-chosen category: ${cat||'not chosen'}. Room: ${room||'unknown'}.
+Open reports on the same floor:
+${same}
+Report text: """${text}"""`);
+  const v=x=>CATS.includes(x)&&x!=='confidential';
+  if(!r||!v(r.category))return base;
+  const dup=r.duplicate_of&&byId(r.duplicate_of)?byId(r.duplicate_of).id:null;
+  return {category:r.category,urgency:['low','medium','high'].includes(r.urgency)?r.urgency:base.urgency,department:v(r.department)?r.department:r.category,summary:String(r.summary||base.summary).slice(0,200),question:r.question?String(r.question).slice(0,200):null,dup,source:'ai'};
+}
+
+async function analyzeRisk(text){
+  const lang=S.lang==='kk'?'Kazakh':'Russian';
+  const r=await askJson(`You support a student-dormitory social specialist. A student filed a confidential report about possible bullying or pressure. You do NOT decide anything and you do not judge guilt. You only give the specialist a risk signal so they can prioritise.
+Return ONLY a JSON object: "risk": low|medium|high (high = threats, violence, repeated humiliation with fear, self-harm hints, immediate danger; medium = repeated pressure or exclusion; low = a conflict without signs of pressure), "signals": array of up to 3 short phrases in ${lang} naming the observed warning signs, "summary": one neutral sentence in ${lang} for the specialist.
+Report: """${text}"""`);
+  if(r&&['low','medium','high'].includes(r.risk))return {risk:r.risk,signals:(Array.isArray(r.signals)?r.signals:[]).slice(0,3).map(x=>String(x).slice(0,80)),summary:String(r.summary||'').slice(0,200),source:'ai'};
+  const hi=/угрож|избива|побо|ұрып|қорқыт|боюсь|қорқамын|суицид/i.test(text);
+  return {risk:hi?'high':'medium',signals:[],summary:text.slice(0,120),source:'rules'};
+}
+
+/* ---------- actions ---------- */
+async function submit(){
+  ui.err='';
+  if(!draft.cat||draft.desc.trim().length<10||!draft.room.trim()){ui.err=S.lang==='kk'?'Санатты, бөлмені таңдап, кемі 10 таңба сипаттама жазыңыз.':'Выберите категорию, укажите комнату и опишите проблему (минимум 10 символов).';render();return}
+  ui.busy=true;render();
+  const conf=draft.cat==='confidential'||CONF_RE.test(draft.desc);
+  const text=draft.desc.trim();
+  let a,rk=null;
+  if(conf){rk=await analyzeRisk(text);a={category:'confidential',urgency:rk.risk==='low'?'medium':rk.risk,department:'confidential',summary:rk.summary,question:null,source:'conf'}}
+  else a=await analyze(text,draft.cat,draft.room);
+  S.counter+=1;
+  const r={id:'BA-'+String(S.counter).padStart(4,'0'),cat:a.category,urg:a.urgency,dept:a.department,desc:text,floor:draft.floor,dorm:draft.dorm,room:draft.room.trim(),anon:draft.anon||conf,contact:draft.anon||conf?'':draft.contact,created:Date.now(),status:'new',staff:'',conf,summary:a.summary,question:a.question,source:a.source,photo:draft.photo,history:[{s:'new',t:Date.now()}]};
+  if(a.dup)r.dup=a.dup;if(rk){r.risk=rk.risk;r.signals=rk.signals;r.riskSource=rk.source}
+  S.reqs.unshift(r);S.mine.unshift(r.id);save();
+  draft={cat:'',floor:draft.floor,dorm:draft.dorm,room:'',desc:'',anon:false,contact:'',photo:''};
+  ui.busy=false;ui.last=r.id;render();
+}
+function setStatus(r,s){if(r.status===s)return;r.status=s;r.history.push({s,t:Date.now(),notify:true});
+  note('req:'+r.id,T.kk.note_status(r.id,T.kk.st[s]),T.ru.note_status(r.id,T.ru.st[s]),'status');
+  save();toast(t().notified);render()}
+const byId=id=>S.reqs.find(r=>r.id.toLowerCase()===String(id).trim().toLowerCase());
+/* ---------- shared bits ---------- */
+function pillUrg(r){return h('span',{class:'pill p-'+r.urg},t().urg_l+': '+t().urg[r.urg])}
+function ticket(r,mode){
+  const L=t();const el=h('div',{class:'ticket'});
+  el.append(h('div',{class:'tk-top'},h('span',{class:'no'},r.id,' ',r.demo?h('span',{class:'demo'},L.demo):null),h('span',{class:'pill p-st'},L.st[r.status])));
+  el.append(h('div',{class:'meta'},r.conf?h('span',{class:'pill p-conf'},L.cats.confidential):h('span',{class:'pill p-st'},L.cats[r.cat]),r.conf?null:pillUrg(r),h('span',{class:'pill p-st'},L.dept+': '+L.depts[r.dept]),h('span',{class:'pill p-st'},`${r.dorm} · ${r.floor} ${L.floor_s} · ${r.room}`),r.anon?h('span',{class:'pill p-st'},L.anon_l):null));
+  el.append(h('div',{class:'desc'},r.desc));
+  if(mode==='admin'&&r.conf){
+    el.append(h('div',{class:'ai conf'},h('b',null,L.risk+': '+L.risk_l[r.risk||'medium']+(r.riskSource==='rules'?' ('+L.ai_fallback.split(':')[0]+')':'')),r.signals&&r.signals.length?h('div',null,L.signals+': '+r.signals.join('; ')):null,r.summary?h('div',null,r.summary):null,h('div',{class:'hint'},L.specialist_note)));
+  }else if(r.summary&&!r.conf&&mode==='admin')el.append(h('div',{class:'ai'},h('b',null,L.ai_sugg),r.summary));
+  if(mode==='mine'||mode==='result'){
+    el.append(h('div',{class:'tl'},ST.map((s,i)=>h('div',{class:i<=ST.indexOf(r.status)?'on':''},L.st[s]))));
+    el.append(h('div',{class:'hist'},h('b',null,L.hist),r.history.map(x=>h('span',null,fmt(x.t)+' · '+L.st[x.s]+(x.notify?' ('+L.notified+')':'')))));
+    if(r.status==='resolved'){
+      const cur=S.ratings[r.id]||0;
+      el.append(h('div',null,h('div',{class:'hint'},cur?L.rated:L.rate),h('div',{class:'stars'},[1,2,3,4,5].map(n=>h('button',{class:n<=cur?'on':'','aria-label':String(n),onclick:()=>{S.ratings[r.id]=n;save();render()}},'★')))));
+    }
+  }
+  if(mode==='admin'){
+    const sel=h('select',{'aria-label':L.assign,onchange:e=>{r.staff=e.target.value;save();toast(L.saved)}},h('option',{value:''},L.unassigned),L.staff.map(x=>h('option',{value:x,selected:r.staff===x},x)));
+    el.append(h('div',{class:'actions'},h('span',{class:'hint'},L.setst+':'),ST.map(s=>h('button',{class:'btn sm '+(r.status===s?'':'ghost'),onclick:()=>setStatus(r,s)},L.st[s])),r.conf?null:sel));
+    el.append(h('div',{class:'hint'},fmt(r.created)+(r.contact?' · '+r.contact:'')));if(!r.conf)el.append(replyBox(r));
+  }
+  return el;
+}
+function bars(rows,max){
+  const m=max||Math.max(1,...rows.map(r=>r[1]));
+  return h('div',{class:'bars'},rows.map(([l,v])=>h('div',{class:'bar-r'},h('span',null,l),h('div',{class:'tr'},h('div',{class:'fl',style:`width:${Math.round(v/m*100)}%`})),h('b',null,v))));
+}
+const open=r=>r.status!=='resolved';
+function dutyStats(){let d=0,mi=0,pl=0;for(const D of Object.values(S.duty))for(const w of D.weeks){if(w.start+7*DAY>Date.now()+DAY*60)continue;for(const it of w.items){const e=eff(it,w);if(w.start>monday(Date.now()))continue;if(e==='done')d++;else if(e==='missed')mi++;else pl++}}return{d,mi,pl,rate:(d+mi)?Math.round(d/(d+mi)*100):null}}
+function recurring(){
+  const g={};S.reqs.filter(r=>!r.conf).forEach(r=>{const k=`${r.dorm}|${r.floor}|${r.cat}`;(g[k]=g[k]||[]).push(r)});
+  return Object.entries(g).filter(([,a])=>a.length>=2).map(([k,a])=>{const [d,f,c]=k.split('|');return{dorm:d,floor:f,cat:c,n:a.length}}).sort((x,y)=>y.n-x.n);
+}
+function resHours(){const x=S.reqs.filter(r=>!r.conf&&r.status==='resolved').map(r=>{const l=r.history[r.history.length-1];return(l.t-r.created)/3600e3});return x.length?Math.round(x.reduce((a,b)=>a+b,0)/x.length):null}
+function unreadCount(){return feedItems().filter(i=>i.t>S.seen).length}
+function feedItems(){
+  const me='room:'+myId();
+  return S.notes.filter(n=>n.type!=='x'&&((n.to===me)||(n.to.startsWith('req:')&&S.mine.includes(n.to.slice(4))))).map(n=>({t:n.t,text:LS(n)}));
+}
+
+/* ---------- views ---------- */
+function viewReport(){
+  const L=t();
+  if(ui.last){
+    const r=byId(ui.last);
+    const box=h('div',{class:'panel'},h('h2',null,'✓ '+L.sent),h('div',{class:'hint'},L.yourno),h('div',{class:'no',style:'font-size:28px;margin-bottom:4px'},r.id),h('p',{class:'hint'},L.keepno));
+    box.append(ticket(r,'result'));
+    const ai=h('div',{class:'ai'+(r.conf?' conf':''),style:'margin-top:12px'});
+    if(r.conf)ai.append(h('b',null,L.dept+': '+L.depts.confidential),L.ai_conf);
+    else{ai.append(h('b',null,L.ai_sugg+' · '+(r.source==='ai'?L.ai_by:L.ai_fallback)),r.summary);
+      if(r.dup&&byId(r.dup))ai.append(h('div',{style:'margin-top:8px'},h('b',null,L.dup+': '+r.dup),L.st[byId(r.dup).status]));if(r.question)ai.append(h('div',{style:'margin-top:8px'},h('b',null,L.question),r.question));}
+    box.append(ai,h('div',{class:'actions',style:'margin-top:16px'},h('button',{class:'btn',onclick:()=>{ui.last=null;render()}},L.another),h('button',{class:'btn ghost',onclick:()=>go('mine')},L.view_mine)));
+    return box;
+  }
+  const f=h('form',{class:'panel',onsubmit:e=>{e.preventDefault();submit()}});
+  const field=(lab,ctl,hint)=>h('div',{class:'f'},h('label',{for:ctl.id},lab),ctl,hint?h('div',{class:'hint'},hint):null);
+  const cat=h('select',{id:'f-cat',onchange:e=>{draft.cat=e.target.value}},h('option',{value:''},L.cat_ph),CATS.map(c=>h('option',{value:c,selected:draft.cat===c},L.cats[c])));
+  const dorm=h('select',{id:'f-dorm',onchange:e=>draft.dorm=e.target.value},['A','B'].map(x=>h('option',{value:x,selected:draft.dorm===x},x)));
+  const floor=h('select',{id:'f-floor',onchange:e=>draft.floor=e.target.value},[1,2,3,4,5].map(x=>h('option',{value:String(x),selected:draft.floor===String(x)},x)));
+  const room=h('input',{id:'f-room',value:draft.room,placeholder:L.room_ph,inputmode:'numeric',maxlength:'8',oninput:e=>draft.room=e.target.value});
+  const desc=h('textarea',{id:'f-desc',placeholder:L.desc_ph,oninput:e=>draft.desc=e.target.value});desc.value=draft.desc;
+  const photo=h('input',{id:'f-photo',type:'file',accept:'image/*',onchange:e=>{draft.photo=e.target.files[0]?e.target.files[0].name:''}});
+  const contact=h('input',{id:'f-contact',value:draft.contact,placeholder:L.contact_ph,oninput:e=>draft.contact=e.target.value});
+  const anon=h('input',{type:'checkbox',id:'f-anon',checked:draft.anon,onchange:e=>{draft.anon=e.target.checked;render()}});
+  f.append(field(L.cat,cat),h('div',{class:'row f'},h('div',null,h('label',{for:'f-dorm'},L.dorm),dorm),h('div',null,h('label',{for:'f-floor'},L.floor),floor),h('div',null,h('label',{for:'f-room'},L.room),room)),
+    field(L.desc,desc,L.desc_hint),field(L.photo,photo),
+    h('label',{class:'check f',for:'f-anon'},anon,h('span',null,h('b',null,L.anon),h('span',{class:'hint'},L.anon_d))),
+    draft.anon?null:field(L.contact,contact));
+  if(ui.err)f.append(h('div',{class:'err'},ui.err));
+  if(ui.busy)f.append(h('div',{class:'busy'},h('span',{class:'spin'}),L.analyzing));
+  else f.append(h('button',{class:'btn',type:'submit'},L.send));
+  const side=h('div',null,h('div',{class:'panel'},h('h2',null,L.how),h('ol',{class:'steps'},[['s1','s1d'],['s2','s2d'],['s3','s3d'],['s4','s4d']].map((p,i)=>h('li',null,h('b',{class:'n'},i+1),h('div',null,h('b',null,L[p[0]]),h('br'),h('span',null,L[p[1]])))))),
+    h('div',{class:'panel flat sp'},h('b',null,'🔒 '),L.privacy));
+  return h('div',null,h('h1',null,L.h_report),h('p',{class:'lead'},L.lead_report),h('div',{class:'grid'},f,side));
+}
+function viewMine(){
+  const L=t();const w=h('div');
+  w.append(h('h1',null,L.mine_h),h('p',{class:'lead'},L.mine_lead));
+  const inp=h('input',{id:'q',value:ui.find,placeholder:L.find_ph,oninput:e=>ui.find=e.target.value,onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();doFind()}}});
+  const doFind=()=>{ui.found=byId(ui.find)||null;if(ui.found&&ui.found.conf)ui.found=ui.found;render()};
+  w.append(h('div',{class:'panel',style:'margin-bottom:16px'},h('label',{for:'q'},L.find),h('div',{class:'actions'},h('div',{style:'flex:1;min-width:160px'},inp),h('button',{class:'btn',type:'button',onclick:doFind},L.find_btn))));
+  if(ui.found===null)w.append(h('div',{class:'err'},L.notfound));
+  if(ui.found)w.append(ticket(ui.found,'mine'));
+  const mine=S.mine.map(byId).filter(Boolean).filter(r=>!ui.found||r.id!==ui.found.id);
+  if(!mine.length&&!ui.found)w.append(h('div',{class:'empty'},L.none));
+  mine.forEach(r=>w.append(ticket(r,'mine')));
+  return w;
+}
+/* duty table shared by student and admin */
+function dutyTable(key,isAdmin){
+  const L=t();const D=S.duty[key];const m=monday(Date.now());
+  if(!D||!D.weeks.length)return h('div',{class:'empty'},'—');
+  const tb=h('table');
+  tb.append(h('thead',null,h('tr',null,h('th',null,L.week),TASKS.map(k=>h('th',null,L.tasks[k])))));
+  const body=h('tbody');
+  D.weeks.slice().sort((a,b)=>a.start-b.start).forEach(w=>{
+    const tr=h('tr',null,h('td',null,h('b',null,wLabel(w)),w.start===m?h('div',{class:'hint'},L.cur):null));
+    TASKS.forEach(k=>{
+      const it=w.items.find(x=>x.task===k);
+      if(!it){tr.append(h('td',null,'—'));return}
+      const e=eff(it,w);const mine=`${key[0]}-${it.room}`===myId();
+      const c=h('div',{class:'cell'},h('b',null,it.room),h('span',{class:e==='done'?'c-done':e==='missed'?'c-missed':'c-plan'},e==='done'?'✓ '+L.done:e==='missed'?'✕ '+L.missed:L.planned));
+      if(e!=='done'&&(isAdmin||mine)&&w.start<=m)c.append(h('button',{class:'btn sm ghost',onclick:()=>{it.status='done';it.doneAt=Date.now();save();toast(L.saved);render()}},isAdmin?L.d_ok:L.markdone));
+      tr.append(h('td',{class:mine?'me':''},c));
+    });
+    body.append(tr);
+  });
+  tb.append(body);
+  return h('div',{class:'tbl'},tb);
+}
+function fairness(key){
+  const D=S.duty[key];const rooms=roomsOf(key[0],key.slice(1));
+  const c=Object.fromEntries(rooms.map(r=>[r,0]));
+  D.weeks.forEach(w=>w.items.forEach(it=>{if(it.room in c)c[it.room]++}));
+  return bars(rooms.map(r=>[r+(D.away.includes(r)?' ⏸':''),c[r]]));
+}
+function viewDuty(){
+  const L=t();const w=h('div');
+  const key=dKey(S.my.dorm,S.my.floor);
+  if(!S.duty[key]){S.duty[key]={weeks:[],away:[]};regenFuture(key);save()}
+  const D=S.duty[key];const m=monday(Date.now());
+  w.append(h('h1',null,L.duty_h),h('p',{class:'lead'},L.duty_lead));
+  const dorm=h('select',{id:'my-d','aria-label':L.dorm,onchange:e=>{S.my.dorm=e.target.value;S.my.room=S.my.floor+'01';save();render()}},['A','B'].map(x=>h('option',{value:x,selected:S.my.dorm===x},x)));
+  const fl=h('select',{id:'my-f','aria-label':L.floor,onchange:e=>{S.my.floor=e.target.value;S.my.room=e.target.value+'01';save();render()}},[1,2,3,4,5].map(x=>h('option',{value:String(x),selected:S.my.floor===String(x)},x+' '+L.floor_s)));
+  const rm=h('select',{id:'my-r','aria-label':L.room,onchange:e=>{S.my.room=e.target.value;save();render()}},roomsOf(S.my.dorm,S.my.floor).map(x=>h('option',{value:x,selected:S.my.room===x},x)));
+  w.append(h('div',{class:'panel',style:'margin-bottom:16px'},h('div',{class:'hint',style:'margin-bottom:8px'},L.myroom),h('div',{class:'row'},dorm,fl,rm)));
+  const mineMiss=[],mineNow=[];
+  D.weeks.forEach(x=>x.items.forEach(it=>{if(it.room!==S.my.room)return;const e=eff(it,x);if(e==='missed')mineMiss.push([x,it]);else if(e==='planned'&&x.start<=m+7*DAY*4)mineNow.push([x,it])}));
+  w.append(mineMiss.length?h('div',{class:'alert'},L.warn_miss+' '+mineMiss.map(([x,it])=>L.tasks[it.task]+' ('+wLabel(x)+')').join(', ')):h('div',{class:'alert ok'},L.all_ok));
+  const two=h('div',{class:'two'});
+  two.append(h('div',{class:'panel'},h('h2',null,L.myduties),mineNow.length?h('div',{class:'feed'},mineNow.map(([x,it])=>h('div',{class:'item'},h('h3',null,L.tasks[it.task]),h('small',null,wLabel(x)+(x.start===m?' · '+L.cur:'')),x.start<=m?h('div',{style:'margin-top:8px'},h('button',{class:'btn sm',onclick:()=>{it.status='done';it.doneAt=Date.now();save();toast(L.saved);render()}},L.markdone)):null))):h('div',{class:'empty'},L.no_my)));
+  two.append(h('div',{class:'panel'},h('h2',null,L.fair),h('div',{class:'hint',style:'margin-bottom:10px'},L.fair_d),fairness(key)));
+  w.append(two,h('h2',{style:'margin-top:22px'},L.sched+' · '+S.my.dorm+S.my.floor),dutyTable(key,false));
+  return w;
+}
+function viewNotices(){
+  const L=t();const w=h('div');
+  const items=feedItems();
+  const seen=S.seen;
+  w.append(h('div',{class:'tk-top'},h('div',null,h('h1',null,L.not_h),h('p',{class:'lead'},L.not_lead)),unreadCount()?h('button',{class:'btn ghost sm',onclick:()=>{S.seen=Date.now();save();render()}},L.read_all):null));
+  const two=h('div',{class:'two'});
+  const ns=S.notices.slice().sort((a,b)=>b.pin-a.pin||b.t-a.t);
+  two.append(h('div',null,h('h2',null,L.not_adm),h('div',{class:'feed'},ns.map(n=>{const c=LS(n);return h('div',{class:'item'+(n.t>seen?' new':'')},n.pin?h('span',{class:'pill p-high'},L.pinned):null,h('h3',null,c.title),h('p',null,c.body),h('small',null,fmt(n.t)))}))));
+  two.append(h('div',null,h('h2',null,L.not_me),items.length?h('div',{class:'feed'},items.map(i=>h('div',{class:'item'+(i.t>seen?' new':'')},h('p',{style:'color:var(--fg)'},i.text),h('small',null,fmt(i.t))))):h('div',{class:'empty'},L.not_none)));
+  w.append(two);return w;
+}
+
+/* ---------- admin ---------- */
+function admReq(list){
+  const L=t();const w=h('div');
+  const c=s=>list.filter(r=>r.status===s).length;
+  w.append(h('div',{class:'stats'},[[L.s_total,list.length],[L.s_new,c('new')],[L.s_prog,c('accepted')+c('progress')],[L.s_done,c('resolved')],[L.conf_hidden,S.reqs.filter(r=>r.conf).length]].map(x=>h('div',{class:'stat'},h('b',null,x[1]),h('span',null,x[0])))));
+  w.append(h('div',{class:'chips'},['all',...ST].map(s=>h('button',{'aria-pressed':String(ui.filter===s),onclick:()=>{ui.filter=s;render()}},s==='all'?L.f_all:L.st[s]))));
+  const order={high:0,medium:1,low:2};
+  list.filter(r=>ui.filter==='all'||r.status===ui.filter).sort((a,b)=>(a.status==='resolved')-(b.status==='resolved')||order[a.urg]-order[b.urg]||b.created-a.created).forEach(r=>w.append(ticket(r,'admin')));
+  return w;
+}
+function admDuty(){
+  const L=t();const w=h('div');
+  if(!ui.dutyKey)ui.dutyKey=dKey(S.my.dorm,S.my.floor);
+  const key=ui.dutyKey;
+  if(!S.duty[key]){S.duty[key]={weeks:[],away:[]};regenFuture(key);save()}
+  const D=S.duty[key];
+  const dorm=h('select',{'aria-label':L.dorm,onchange:e=>{ui.dutyKey=e.target.value+key.slice(1);render()}},['A','B'].map(x=>h('option',{value:x,selected:key[0]===x},x)));
+  const fl=h('select',{'aria-label':L.floor,onchange:e=>{ui.dutyKey=key[0]+e.target.value;render()}},[1,2,3,4,5].map(x=>h('option',{value:String(x),selected:key.slice(1)===String(x)},x+' '+L.floor_s)));
+  const done=[],miss=[];D.weeks.forEach(x=>x.items.forEach(it=>{const e=eff(it,x);if(e==='done')done.push(it);if(e==='missed')miss.push([x,it])}));
+  const rate=(done.length+miss.length)?Math.round(done.length/(done.length+miss.length)*100):null;
+  w.append(h('div',{class:'actions',style:'margin-bottom:14px'},dorm,fl,h('button',{class:'btn',onclick:()=>{regenFuture(key);save();toast(L.d_regen);render()}},L.d_gen)));
+  w.append(h('div',{class:'stats'},[[L.d_rate,rate!=null?rate+'%':'—'],[L.done,done.length],[L.missed,miss.length]].map(x=>h('div',{class:'stat'},h('b',null,x[1]),h('span',null,x[0])))));
+  const away=h('div',{class:'chips'},roomsOf(key[0],key.slice(1)).map(r=>h('button',{'aria-pressed':String(D.away.includes(r)),onclick:()=>{D.away=D.away.includes(r)?D.away.filter(x=>x!==r):D.away.concat(r);save();render()}},r)));
+  w.append(h('div',{class:'two'},h('div',{class:'panel'},h('h2',null,L.d_away),h('div',{class:'hint',style:'margin-bottom:10px'},L.d_away_h),away),h('div',{class:'panel'},h('h2',null,L.d_mis_h),miss.length?h('div',{class:'feed'},miss.map(([x,it])=>h('div',{class:'item'},h('h3',null,it.room+' · '+L.tasks[it.task]),h('small',null,wLabel(x)),h('div',{style:'margin-top:8px'},h('button',{class:'btn sm ghost',onclick:()=>{note('room:'+key[0]+'-'+it.room,T.kk.note_miss(it.room,T.kk.tasks[it.task],wLabel(x)),T.ru.note_miss(it.room,T.ru.tasks[it.task],wLabel(x)),'duty');save();toast(L.saved)}},L.d_remind))))):h('div',{class:'empty'},L.all_ok))));
+  w.append(h('h2',{style:'margin-top:22px'},L.sched+' · '+key),dutyTable(key,true),h('h2',{style:'margin-top:22px'},L.fair),h('div',{class:'panel'},fairness(key)));
+  return w;
+}
+function statsObj(){
+  const nc=S.reqs.filter(r=>!r.conf);
+  const byCat={};nc.forEach(r=>byCat[r.cat]=(byCat[r.cat]||0)+1);
+  return{total:nc.length,byCat,rec:recurring().map(x=>`${x.dorm}${x.floor}:${x.cat}:${x.n}`),avgHours:resHours(),dutyRate:dutyStats().rate};
+}
+function fallbackReport(){
+  const L=t(),P=L.rep_p,so=statsObj();
+  const top=Object.entries(so.byCat).sort((a,b)=>b[1]-a[1])[0];
+  const rec=recurring();
+  return `${P.cnt}: ${so.total}\n${P.top}: ${top?L.cats[top[0]]+' ('+top[1]+')':'—'}\n${P.rec}: ${rec.length?rec.slice(0,3).map(x=>`${x.dorm}${x.floor}, ${L.cats[x.cat]} (${x.n})`).join('; '):'—'}\n${P.slow}: ${so.avgHours!=null?so.avgHours+' '+L.an_hours:'—'}\n${L.an_duty}: ${so.dutyRate!=null?so.dutyRate+'%':'—'}\n${P.sug}: ${rec.length?L.cats[rec[0].cat]+' — '+P.sug_t:'—'}`;
+}
+async function makeReport(){
+  ui.reportBusy=true;render();
+  const lang=S.lang==='kk'?'Kazakh':'Russian';
+  const txt=await askText(`You are the analytics assistant of BIRTUTAS AI, a dormitory management system. Write a short report for the dormitory administration in ${lang}: 5 short lines with a plain label at the start of each (overall volume, most frequent problem types, recurring problems by dorm block and floor, average resolution time, duty completion) and then 2 concrete recommendations (e.g. preventive inspection). No markdown, no headings, no invented numbers. Data (JSON; rec items are block+floor:category:count): ${JSON.stringify(statsObj())}`);
+  ui.report=txt||fallbackReport();ui.reportSrc=txt?'ai':'rules';ui.reportBusy=false;render();
+}
+function admStats(){
+  const L=t();const w=h('div');
+  const nc=S.reqs.filter(r=>!r.conf);const so=statsObj();const rec=recurring();
+  w.append(h('div',{class:'stats'},[[L.s_total,nc.length],[L.an_res,so.avgHours!=null?so.avgHours+' '+L.an_hours:'—'],[L.an_rate,nc.length?Math.round(nc.filter(r=>r.status==='resolved').length/nc.length*100)+'%':'—'],[L.an_duty,so.dutyRate!=null?so.dutyRate+'%':'—']].map(x=>h('div',{class:'stat'},h('b',null,x[1]),h('span',null,x[0])))));
+  const byFloor={};nc.forEach(r=>{const k=r.dorm+r.floor;byFloor[k]=(byFloor[k]||0)+1});
+  w.append(h('div',{class:'two'},
+    h('div',{class:'panel'},h('h2',null,L.an_cat),bars(Object.entries(so.byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[L.cats[k],v]))),
+    h('div',{class:'panel'},h('h2',null,L.an_floor),bars(Object.entries(byFloor).sort().map(([k,v])=>[k[0]+' · '+k.slice(1)+' '+L.floor_s,v])))));
+  w.append(h('div',{class:'panel sp'},h('h2',null,L.an_rec),rec.length?h('div',{class:'feed'},rec.map(x=>h('div',{class:'item'},h('h3',null,`${x.dorm} · ${x.floor} ${L.floor_s}: ${L.cats[x.cat]}`),h('small',null,x.n+' '+L.an_rec_n)))):h('div',{class:'empty'},L.an_rec_none)));
+  w.append(h('div',{class:'panel sp'},h('h2',null,L.an_ai_h),ui.reportBusy?h('div',{class:'busy'},h('span',{class:'spin'}),L.an_ai_busy):[
+    ui.report?h('div',{class:'ai report'},h('b',null,ui.reportSrc==='ai'?L.ai_by:L.ai_fallback),ui.report):h('div',{class:'hint'},L.an_ai_ph),
+    h('div',{style:'margin-top:12px'},h('button',{class:'btn',onclick:makeReport},L.an_ai))]));
+  return w;
+}
+async function publish(){
+  const L=t(),p=ui.postDraft;
+  if(!p.title.trim()||!p.body.trim()){ui.postErr=L.post_err;render();return}
+  ui.postErr='';ui.postBusy=true;render();
+  const n={id:'n'+Date.now(),t:Date.now(),pin:p.pin};
+  n[S.lang]={title:p.title.trim(),body:p.body.trim()};
+  if(p.tr){const other=S.lang==='kk'?'ru':'kk';const name=other==='ru'?'Russian':'Kazakh';
+    const r=await askJson(`Translate this dormitory announcement into ${name}. Keep the meaning, dates and times. Return ONLY JSON {"title":"...","body":"..."}.\nTitle: ${p.title}\nBody: ${p.body}`);
+    if(r&&r.title&&r.body)n[other]={title:String(r.title),body:String(r.body)};}
+  S.notices.unshift(n);save();
+  ui.postDraft={title:'',body:'',pin:false,tr:true};ui.postBusy=false;toast(L.post_done);render();
+}
+function admPost(){
+  const L=t();const p=ui.postDraft;const w=h('div',{class:'two'});
+  const ti=h('input',{id:'pt',value:p.title,oninput:e=>p.title=e.target.value});
+  const bo=h('textarea',{id:'pb',oninput:e=>p.body=e.target.value});bo.value=p.body;
+  const f=h('form',{class:'panel',onsubmit:e=>{e.preventDefault();publish()}},
+    h('h2',null,L.post_h),h('div',{class:'f'},h('label',{for:'pt'},L.post_title),ti),h('div',{class:'f'},h('label',{for:'pb'},L.post_body),bo),
+    h('label',{class:'check f',for:'pp'},h('input',{type:'checkbox',id:'pp',checked:p.pin,onchange:e=>p.pin=e.target.checked}),h('b',null,L.post_pin)),
+    h('label',{class:'check f',for:'ptr'},h('input',{type:'checkbox',id:'ptr',checked:p.tr,onchange:e=>p.tr=e.target.checked}),h('b',null,L.post_tr)),
+    ui.postErr?h('div',{class:'err'},ui.postErr):null,
+    ui.postBusy?h('div',{class:'busy'},h('span',{class:'spin'}),L.analyzing):h('button',{class:'btn',type:'submit'},L.post_btn));
+  const list=h('div',{class:'panel'},h('h2',null,L.post_list),h('div',{class:'feed'},S.notices.slice().sort((a,b)=>b.t-a.t).map(n=>{const c=LS(n);return h('div',{class:'item'},h('h3',null,c.title),h('p',null,c.body),h('div',{class:'actions',style:'margin-top:8px'},h('small',null,fmt(n.t)+(n.kk&&n.ru?' · ҚАЗ+РУС':'')),h('button',{class:'btn sm ghost',onclick:()=>{S.notices=S.notices.filter(x=>x.id!==n.id);save();render()}},L.del)))})));
+  w.append(f,list);return w;
+}
+function viewAdmin(){
+  const L=t();const w=h('div');
+  if(!S.admin){
+    const u=h('input',{id:'u',autocomplete:'username'}),p=h('input',{id:'p',type:'password',autocomplete:'current-password'});
+    const form=h('form',{class:'panel',style:'max-width:420px',onsubmit:e=>{e.preventDefault();const a=ACCOUNTS[u.value.trim()];if(a&&a.pw===p.value){S.admin={user:u.value.trim(),role:a.role};ui.err='';ui.sub=a.role==='s'?'conf':(ui.sub==='conf'?'req':ui.sub);save();render()}else{ui.err=L.bad;render()}}},
+      h('div',{class:'test'},h('b',null,L.test),h('br'),L.role_k+': ',h('code',null,'komendant / birtutas2026'),h('br'),L.role_s+': ',h('code',null,'maman / birtutas2026')),
+      h('div',{class:'f'},h('label',{for:'u'},L.login),u),h('div',{class:'f'},h('label',{for:'p'},L.pass),p),ui.err?h('div',{class:'err'},ui.err):null,h('button',{class:'btn',type:'submit',style:'margin-top:8px'},L.enter));
+    w.append(h('h1',null,L.adm_h),h('p',{class:'lead'},L.adm_lead),form);return w;
+  }
+  const isS=S.admin.role==='s';
+  const subs=isS?[['conf','sub_conf']]:[['req','sub_req'],['duty','sub_duty'],['stats','sub_stats'],['survey','sub_survey'],['kb','sub_kb'],['post','sub_post']];
+  if(!subs.some(x=>x[0]===ui.sub))ui.sub=subs[0][0];
+  w.append(h('div',{class:'tk-top',style:'margin-bottom:14px'},h('div',null,h('h1',null,L.adm_h),h('span',{class:'pill p-ai'},isS?L.role_s:L.role_k)),h('button',{class:'btn ghost sm',onclick:()=>{S.admin=null;save();render()}},L.logout)));
+  w.append(h('div',{class:'sub'},subs.map(([k,l])=>h('button',{'aria-current':String(ui.sub===k),onclick:()=>{ui.sub=k;render()}},L[l]))));
+  if(isS){
+    const list=S.reqs.filter(r=>r.conf);const order={high:0,medium:1,low:2};
+    w.append(h('div',{class:'hint',style:'margin-bottom:12px'},L.specialist_note));
+    list.sort((a,b)=>order[a.risk||'medium']-order[b.risk||'medium']||b.created-a.created).forEach(r=>w.append(ticket(r,'admin')));
+  }else if(ui.sub==='req')w.append(admReq(S.reqs.filter(r=>!r.conf)));
+  else if(ui.sub==='duty')w.append(admDuty());
+  else if(ui.sub==='stats')w.append(admStats());
+  else if(ui.sub==='survey')w.append(admSurvey());
+  else if(ui.sub==='kb')w.append(admKB());
+  else w.append(admPost());
+  return w;
+}
+
+
+/* ---------- Knowledge base: EDIT THESE FACTS to match your real dormitory ---------- */
+const KB=[
+{id:'quiet',tt:'Правила тишины',k:'тишин|шум|громк|музык|ночь|ночью|спать|тыныш|шу |түнде',a:'Тихие часы: с 23:00 до 07:00. В это время запрещены громкая музыка, крики и шумные гости. При нарушении сообщите коменданту или через раздел «Сообщить» (категория «Шум»).'},
+{id:'guests',tt:'Гости',k:'гост|посетител|друг|родител|придти|прийти|қонақ',a:'Гости допускаются с 09:00 до 22:00 по документу, удостоверяющему личность, с записью на вахте. Ночевка гостей запрещена. За гостя отвечает проживающий.'},
+{id:'pass',tt:'Пропуск',k:'пропуск|карт|потерял|потеряла|вахт|вход|рұқсат|жоғалт|турникет',a:'Вход по студенческому пропуску. Если потеряли: сообщите на вахту и коменданту в тот же день, пропуск заблокируют, новый выдадут по заявлению. Для временного входа предъявите студенческий билет.'},
+{id:'report',tt:'Как сообщить о поломке',k:'сообщить|поломк|сломал|слом|розетк|кран|течет|протека|электрик|сантехник|ремонт|заявк|лампоч|мәселе|хабарла',a:'Откройте раздел «Сообщить», выберите категорию, опишите проблему и отправьте. ИИ определит срочность и отдел, статус смотрите в «Мои заявки» по номеру BA-XXXX. При искрении, запахе гари, затоплении сразу звоните коменданту или 112.'},
+{id:'duty',tt:'Дежурства',k:'дежур|уборк|убират|очередь|график|кезек|тазалық|мусор',a:'Дежурства по кухне, санузлу и коридору распределяются по этажам по очереди. Свой график смотрите в разделе «Дежурства», отметка «Выполнил(а)» ставится там же. Невыполненное дежурство приводит к предупреждению.'},
+{id:'kitchen',tt:'Кухня и прачечная',k:'кухн|готов|плита|еда|прачеч|стирк|стиральн|постира|асүй|кір жуу',a:'Кухня расположена на каждом этаже в конце коридора, работает с 07:00 до 23:00. Прачечная находится на первом этаже, работает с 08:00 до 22:00. После пользования оставляйте кухню чистой.'},
+{id:'location',tt:'Где что находится',k:'где|находит|расположен|комендант|вахта|медпункт|кабинет|душ|санузел|читальн|спортзал|орналас|қайда',a:'Вахта и комната коменданта: первый этаж, у главного входа. Медпункт: первый этаж. Душевые и санузлы: на каждом этаже. Читальный зал: второй этаж.'},
+{id:'contacts',tt:'Контакты и экстренные службы',k:'телефон|номер|контакт|позвонить|связаться|экстрен|пожар|скорая|полици|112|байланыс|комендант',a:'Экстренные службы: 112. Комендант: рабочие дни 09:00–18:00, кабинет на первом этаже. Вахта работает круглосуточно. Точные номера уточните у администрации и добавьте в базу.'},
+{id:'forbidden',tt:'Что запрещено',k:'запрещ|нельзя|разреш|курить|курени|алкогол|электроплит|обогревател|чайник|утюг|животн|кошк|собак|тыйым',a:'Запрещены: курение и алкоголь, электроплитки и самодельные обогреватели в комнатах, содержание животных, хранение опасных веществ. Мелкие приборы (чайник, зарядки) допустимы в исправном состоянии.'},
+{id:'checkin',tt:'Заселение и выселение',k:'засел|выселен|переезд|смен|комнат|ключ|договор|заселя|көшу',a:'Заселение: при наличии направления, договора и медицинской справки, ключ выдаёт комендант. При выселении сдайте комнату и ключ по акту. Переселение в другую комнату по заявлению коменданту.'},
+{id:'payment',tt:'Оплата',k:'оплат|плат|стоимост|цена|сколько стоит|деньги|төлем|квитанц',a:'Оплата проживания вносится по договору в установленные сроки, квитанцию и реквизиты выдаёт администрация общежития. Сумму уточняйте в договоре.'},
+{id:'heat',tt:'Отопление, вода, интернет',k:'отоплен|батаре|холодно|горяч|вода|воды|интернет|wi-?fi|вайфай|свет отключ|жылу|суық',a:'Если холодно, нет горячей воды или не работает интернет, отправьте заявку в разделе «Сообщить». Плановые отключения публикуются в «Объявлениях».'},
+{id:'lost',tt:'Потерянные вещи',k:'потерял|потеряла|нашел|нашла|находк|забыл|вещь|жоғалған',a:'О потерянной или найденной вещи сообщите коменданту или на вахте, найденные вещи хранятся у коменданта.'},
+{id:'bully',tt:'Конфликты и давление',k:'буллинг|давлен|унижа|оскорб|угрож|конфликт|сосед|қорла|қорқыт',a:'Заявки о давлении и унижении конфиденциальны: в «Сообщить» выберите категорию «Давление, унижение». Текст видит только социальный специалист. При опасности сразу звоните коменданту или 112.'}
+];
+/* Kazakh versions of the base answers (used when the site language is ҚАЗ and the AI is unavailable) */
+Object.entries({
+ quiet:'Тыныштық уақыты: 23:00-ден 07:00-ге дейін. Бұл уақытта қатты музыкаға, айқайға және шулы қонақтарға тыйым салынады. Бұзушылық болса, комендантқа немесе «Хабарлау» бөлімі арқылы хабарлаңыз («Шу» санаты).',
+ guests:'Қонақтар 09:00–22:00 аралығында жеке куәлікпен, вахтада тіркеліп кіреді. Қонақтың түнеп қалуына тыйым салынады. Қонақ үшін тұрғынның өзі жауап береді.',
+ pass:'Кіру студенттік рұқсатнамамен. Жоғалтсаңыз, сол күні вахтаға және комендантқа хабарлаңыз: рұқсатнама бұғатталады, жаңасы өтініш бойынша беріледі. Уақытша кіру үшін студенттік билетті көрсетіңіз.',
+ report:'«Хабарлау» бөлімін ашып, санатты таңдаңыз, мәселені сипаттап жіберіңіз. ЖИ шұғылдық пен бөлімді анықтайды, статусты «Өтініштерім» бөлімінен BA-XXXX нөмірі бойынша көресіз. Ұшқын, күйік иісі, су басу болса, бірден комендантқа немесе 112-ге қоңырау шалыңыз.',
+ duty:'Асүй, жуынатын бөлме және дәліз кезекшілігі қабат бойынша кезекпен бөлінеді. Кестеңізді «Кезекшілік» бөлімінен көріп, «Орындадым» белгісін сол жерде қоясыз. Орындалмаған кезекшілік үшін ескерту беріледі.',
+ kitchen:'Асүй әр қабатта, дәліздің соңында, 07:00–23:00 аралығында жұмыс істейді. Кір жуатын бөлме бірінші қабатта, 08:00–22:00. Асүйді қолданғаннан кейін таза қалдырыңыз.',
+ location:'Вахта және коменданттың бөлмесі: бірінші қабат, негізгі кіреберістің жанында. Медпункт: бірінші қабат. Душ пен санторап: әр қабатта. Оқу залы: екінші қабат.',
+ contacts:'Шұғыл қызметтер: 112. Комендант: жұмыс күндері 09:00–18:00, кабинеті бірінші қабатта. Вахта тәулік бойы жұмыс істейді. Нақты нөмірлерді әкімшіліктен нақтылаңыз.',
+ forbidden:'Тыйым салынады: темекі шегу мен алкоголь, бөлмеде электр плиталары мен қолдан жасалған жылытқыштар, жануар ұстау, қауіпті заттар сақтау. Ұсақ құралдар (шәйнек, зарядтағыш) жарамды күйде болса рұқсат етіледі.',
+ checkin:'Орналасу: жолдама, келісімшарт және медициналық анықтама болса, кілтті комендант береді. Шығарда бөлме мен кілтті акт бойынша тапсырасыз. Басқа бөлмеге ауысу коменданттың атына өтініш арқылы.',
+ payment:'Тұру ақысы келісімшарт бойынша белгіленген мерзімде төленеді, түбіртек пен деректемелерді жатақхана әкімшілігі береді. Соманы келісімшарттан қараңыз.',
+ heat:'Суық болса, ыстық су болмаса немесе интернет істемесе, «Хабарлау» бөлімінде өтініш жіберіңіз. Жоспарлы өшірулер «Хабарландыру» бөлімінде жарияланады.',
+ lost:'Жоғалған немесе табылған зат туралы «Табылған заттар» бөлімінде жариялаңыз немесе комендантқа, вахтаға айтыңыз. Табылған заттар комендантта сақталады.',
+ bully:'Қысым мен қорлау туралы өтініштер құпия: «Хабарлау» бөлімінде «Қысым, қорлау» санатын таңдаңыз. Мәтінді тек әлеуметтік маман көреді. Қауіп төнсе, бірден комендантқа немесе 112-ге хабарласыңыз.'
+}).forEach(([id,ak])=>{const e=KB.find(x=>x.id===id);if(e)e.ak=ak});
+{const more={quiet:'|уақыт',kitchen:'|кір жуат',location:'|медпункт|душ|оқу зал',contacts:'|нөмір|қоңырау',forbidden:'|болмайды|темекі|рұқсат па',checkin:'|кілт|орналас',payment:'|төлем|төлеу|ақша',heat:'|ыстық|интернет'};
+ KB.forEach(e=>{if(more[e.id])e.k+=more[e.id]})}
+const kbAns=e=>S.lang==='kk'&&e.ak?e.ak:e.a;
+const kbNorm=x=>x.toLowerCase().replace(/ё/g,'е');
+function kbRank(q){q=kbNorm(q);return kbAll().map(e=>({e,n:(q.match(new RegExp(e.k,'g'))||[]).length})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n)}
+function liveCtx(){
+  const D=S.duty[dKey(S.my.dorm,S.my.floor)],m=monday(Date.now()),L=T.ru,out=[];
+  out.push(`Комната студента: ${S.my.dorm}-${S.my.room}, этаж ${S.my.floor}.`);
+  const my=[];if(D)D.weeks.filter(w=>w.start>=m).slice(0,3).forEach(w=>w.items.forEach(it=>{if(it.room===S.my.room)my.push(`${L.tasks[it.task]} (${wLabel(w)}, ${L[eff(it,w)==='done'?'done':eff(it,w)==='missed'?'missed':'planned']})`)}));
+  out.push('Дежурства комнаты: '+(my.length?my.join('; '):'ближайших нет')+'.');
+  const op=S.mine.map(byId).filter(Boolean).filter(open).map(r=>`${r.id} (${L.st[r.status]})`);
+  out.push('Открытые заявки студента: '+(op.length?op.join(', '):'нет')+'.');
+  S.notices.slice().sort((a,b)=>b.t-a.t).slice(0,3).forEach(n=>out.push('Объявление: '+n.ru.title+'. '+n.ru.body));
+  return out.join('\n');
+}
+async function askBot(q){
+  const rk=kbRank(q),ctx=liveCtx(),lang=S.lang==='kk'?'Kazakh':'Russian';
+  const hist=ui.chat.slice(-6).map(m=>(m.r==='u'?'Student: ':'Assistant: ')+m.text).join('\n');
+  const ai=await askText(`You are BIRTUTAS AI, the official assistant of a student dormitory. Answer ONLY from the KNOWLEDGE BASE and LIVE DATA below. Be specific and concrete: give exact times, places, steps. Never invent facts, numbers, names or phone numbers. If the answer is not in the data, say you do not have exact information and tell the student to ask the commandant (do not guess). Keep it under 90 words, no markdown, reply in ${lang}.
+KNOWLEDGE BASE:
+${kbAll().map(e=>`[${e.tt}] ${e.a}`).join('\n')}
+LIVE DATA:
+${ctx}
+CONVERSATION:
+${hist}
+Student question: ${q}`);
+  if(ai)return{text:ai.trim(),src:rk.length?rk[0].e.tt:'AI'};
+  if(/дежур|кезек|заявк|объявлен/i.test(q))return{text:ctx,src:'live'};
+  if(rk.length)return{text:rk.slice(0,2).map(x=>kbAns(x.e)).join('\n\n'),src:rk[0].e.tt};
+  return{text:t().ask_none,src:null};
+}
+/* ---------- seed data for new modules ---------- */
+function seedLF(){
+  const it=(n,type,title,desc,place,h,tags)=>({id:'LF-'+String(n).padStart(3,'0'),type,title,desc,place,contact:type==='found'?'Комендант, 1 этаж':'',t:ago(h),status:'open',tags,demo:true,matches:[]});
+  return [
+    it(1,'found','Чёрный зарядник Type-C','Чёрный блок питания 65 Вт, провод белый, обмотан изолентой','Кухня, 3 этаж',30,['зарядник','зарядтағыш','charger','чёрный']),
+    it(2,'found','Синий зонт','Складной зонт тёмно-синего цвета с чёрной ручкой','Вахта',55,['зонт','қолшатыр','синий']),
+    it(3,'found','Ключи с красным брелоком','Три ключа на кольце, красный брелок в виде сердца','Коридор, 2 этаж',20,['ключи','кілт','брелок','красный']),
+    it(4,'found','Футляр от наушников','Белый футляр для беспроводных наушников, внутри нет наушников','Прачечная',8,['наушники','футляр','құлаққап','белый']),
+    it(5,'lost','Сұр худи','Сұр түсті, сол жағында кішкентай қара логотип, M өлшемі','Асүй немесе кір жуатын бөлме',12,['худи','сұр','серый','куртка']),
+    it(6,'lost','Чёрный кошелёк','Маленький чёрный кошелёк на молнии, внутри студенческий билет','Читальный зал, 2 этаж',6,['кошелёк','әмиян','чёрный','билет'])
+  ];
+}
+function seedSurvey(){
+  const R=(p,w,s,c,d,x,u,cm)=>({id:Math.random().toString(36).slice(2,8),t:monday(Date.now()),p,w,s,c,d,x,u,cm});
+  return [
+    R(['noise','neighbors'],'commandant','1-3',2,'no','none','must','Түнде шу көп, комендантқа айтқанмен өзгермейді'),
+    R(['water','electric'],'commandant','week',1,'idk','none','must','Өтініш статусын білмеймін, не болғаны түсініксіз'),
+    R(['noise'],'chat','1-3',3,'yes','none','ifconv',''),
+    R(['cleaning','neighbors'],'commandant','1-3',3,'no','saw','must','Кезекшілік әділ емес: бір бөлме жиі тазалайды. Бір көрші қорқытады, айтқым келмейді'),
+    R(['water'],'selfsolve','more',2,'idk','none','enough','Өзім шешемін, комендант ұзақ жауап береді'),
+    R(['furniture','electric'],'commandant','sameday',5,'yes','none','ifconv','Ыңғайлы болса қолданамын'),
+    R(['noise','cleaning'],'chat','1-3',4,'yes','none','ifconv','Нужен русский язык тоже'),
+    R(['water','noise'],'commandant','week',2,'no','reported_noeffect','must','Сообщал о давлении, ничего не изменилось. Нужна анонимность'),
+    R(['electric'],'commandant','1-3',3,'idk','none','ifconv',''),
+    R(['neighbors','noise'],'selfsolve','1-3',3,'no','nosay','distrust','ЖИ-ге сенбеймін, адам керек'),
+    R(['cleaning'],'chat','sameday',4,'yes','none','ifconv','График уборки должен быть понятным'),
+    R(['water','electric','noise'],'commandant','week',1,'no','none','must','Су жиі өшеді, ескерту жоқ'),
+    R(['noise'],'commandant','1-3',3,'idk','none','ifconv',''),
+    R(['furniture'],'commandant','1-3',4,'yes','resolved','ifconv','Хабарлағанда тез көмектесті')
+  ];
+}
+const kbAll=()=>KB.concat(S.kbx||[]);
+
+/* ---------- AI reply draft for the commandant ---------- */
+async function draftReply(r){
+  const L=t(),lang=S.lang==='kk'?'Kazakh':'Russian';
+  const txt=await askText(`You are the dormitory commandant's assistant. Write a short, polite message to the student (max 3 sentences, plain text, in ${lang}) about their request. Mention the current status and the next step. Do not promise exact times that are not given. Do not mention internal systems.
+Request ${r.id}: "${r.desc}". Category: ${r.cat}. Urgency: ${r.urg}. Current status: ${r.status}. Assigned to: ${r.staff||'not assigned yet'}.`,{max:400});
+  if(txt)return txt.trim();
+  return S.lang==='kk'?`Сәлем! ${r.id} өтінішіңіз қабылданды, қазіргі мәртебесі: ${L.st[r.status]}. Жаңарту болса хабарлаймыз.`:`Здравствуйте! Ваша заявка ${r.id} принята, текущий статус: ${L.st[r.status]}. Сообщим, когда появятся обновления.`;
+}
+function replyBox(r){
+  const L=t();
+  const ta=h('textarea',{'aria-label':L.reply_ph,placeholder:L.reply_ph,style:'min-height:70px',oninput:e=>ui.replies[r.id]=e.target.value});ta.value=ui.replies[r.id]||'';
+  const gen=h('button',{class:'btn sm ghost',type:'button',onclick:async e=>{e.target.disabled=true;e.target.textContent='…';ui.replies[r.id]=await draftReply(r);render()}},'✦ '+L.reply_ai);
+  const send=h('button',{class:'btn sm',type:'button',onclick:()=>{const x=(ui.replies[r.id]||'').trim();if(!x)return;note('req:'+r.id,x,x,'status');r.history.push({s:r.status,t:Date.now(),notify:true});delete ui.replies[r.id];save();toast(L.notified);render()}},L.reply_send);
+  return h('div',null,ta,h('div',{class:'actions',style:'margin-top:6px'},gen,send));
+}
+
+/* ---------- AI assistant with tools (Claude tool use through /api/ai) ---------- */
+const tok=s=>String(s||'').toLowerCase().replace(/ё/g,'е').split(/[^a-zа-яәғқңөұүһі0-9]+/).filter(x=>x.length>=3);
+function lfScore(a,b){const A=new Set(tok(a.title+' '+a.desc+' '+(a.tags||[]).join(' '))),B=tok(b.title+' '+b.desc+' '+(b.tags||[]).join(' '));let n=0;B.forEach(x=>{if(A.has(x))n++});return n}
+function searchLF(q){
+  const probe={title:q,desc:'',tags:[]};
+  const qt=tok(q);return S.lf.filter(x=>x.status==='open').map(x=>{const T2=new Set(tok(x.title+' '+(x.tags||[]).join(' '))),D=new Set(tok(x.desc));let sc=0;qt.forEach(w=>{if(T2.has(w))sc+=2;else if(D.has(w))sc+=1});return{x,s:sc}}).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,5).map(o=>({id:o.x.id,score:o.s,type:o.x.type,title:o.x.title,description:o.x.desc,place:o.x.place,contact:o.x.contact||null}));
+}
+const TOOLS={
+  async find_lost_items({query}){const r=searchLF(query||'');return r.length?r:{result:'nothing found',total_open:S.lf.filter(x=>x.status==='open').length}},
+  async get_my_duty(){
+    const D=S.duty[dKey(S.my.dorm,S.my.floor)],m=monday(Date.now()),out=[];
+    if(D)D.weeks.filter(w=>w.start>=m-7*DAY).forEach(w=>w.items.forEach(it=>{if(it.room===S.my.room)out.push({week:wLabel(w),task:T.ru.tasks[it.task],status:eff(it,w)})}));
+    return {room:S.my.dorm+'-'+S.my.room,duties:out}},
+  async get_my_requests(){return S.mine.map(byId).filter(Boolean).map(r=>({id:r.id,status:T.ru.st[r.status],category:r.conf?'confidential':T.ru.cats[r.cat],text:r.conf?null:r.desc}))},
+  async get_notices(){return S.notices.slice().sort((a,b)=>b.t-a.t).slice(0,5).map(n=>({title:n.ru?n.ru.title:LS(n).title,text:n.ru?n.ru.body:LS(n).body}))},
+  async create_request({category,description,room,urgency}){
+    const text=String(description||'').trim();
+    if(text.length<8)return{error:'description too short, ask the student for details'};
+    if(category==='confidential'||CONF_RE.test(text))return{error:'confidential topic: do NOT create a request. Tell the student to use the confidential option in the Report section or contact the social specialist, and call 112 if they are in danger'};
+    const cat=CATS.includes(category)&&category!=='confidential'?category:'other';
+    const rm=String(room||S.my.room).trim();const floor=rm[0]||S.my.floor;
+    const urg=['low','medium','high'].includes(urgency)?urgency:rulesClassify(text,cat).urgency;
+    const dups=S.reqs.filter(r=>!r.conf&&open(r)&&r.floor===floor&&r.cat===cat).slice(0,3).map(r=>r.id);
+    S.counter+=1;
+    const r={id:'BA-'+String(S.counter).padStart(4,'0'),cat,urg,dept:cat,desc:text,floor,dorm:S.my.dorm,room:rm,anon:false,contact:'',created:Date.now(),status:'new',staff:'',conf:false,summary:text.slice(0,140),question:null,source:'ai',via:'chat',history:[{s:'new',t:Date.now()}]};
+    S.reqs.unshift(r);S.mine.unshift(r.id);save();
+    return {id:r.id,status:'new',urgency:urg,possible_similar_open_requests:dups};
+  }
+};
+const TOOL_DEFS=[
+  {name:'find_lost_items',description:'Search the dormitory lost-and-found board for found or lost belongings by keywords (any language).',input_schema:{type:'object',properties:{query:{type:'string'}},required:['query']}},
+  {name:'get_my_duty',description:"Get the student's room cleaning duties (kitchen, bathroom, corridor) with status planned/done/missed.",input_schema:{type:'object',properties:{}}},
+  {name:'get_my_requests',description:"Get the student's maintenance requests and their current status.",input_schema:{type:'object',properties:{}}},
+  {name:'get_notices',description:'Get the latest dormitory announcements.',input_schema:{type:'object',properties:{}}},
+  {name:'create_request',description:'Create a maintenance or living-conditions request (electric, water, furniture, cleaning, noise, other). Use after the student describes a problem and you know what and where. Never for bullying or threats.',input_schema:{type:'object',properties:{category:{type:'string',enum:['electric','water','furniture','cleaning','noise','other']},description:{type:'string',description:'Clear description of the problem'},room:{type:'string',description:'Room number, e.g. 305'},urgency:{type:'string',enum:['low','medium','high']}},required:['category','description']}}
+];
+function chatSystem(){
+  const lang=S.lang==='kk'?'Kazakh':'Russian';
+  const kb=kbAll().map(e=>`[${e.tt}] ${e.a}`).join('\n');
+  return `You are BIRTUTAS AI, the assistant of a student dormitory in Kazakhstan. You do the main work of the system: you answer questions, find belongings, check duties and statuses, and create requests for students.
+Reply in ${lang} unless the student writes in another language. Be concise (max 6 sentences), friendly, plain text without markdown.
+Facts about the dormitory (rules, hours, places, contacts) come ONLY from the KNOWLEDGE BASE below. If it is not there, say you do not have exact information and suggest asking the commandant. Never invent rules, times, names or phone numbers.
+Use tools for live data: lost and found, duties, request statuses, announcements. When a student reports a problem (broken socket, leak, noise...), make sure you know what and where (default to their room), then call create_request, and tell them the request number and that they can follow the status in "My requests".
+For bullying, threats, violence or feeling unsafe: do NOT create a request. Tell them to use the confidential category in the Report section (only the social specialist sees it), and call 112 if in immediate danger.
+Student room: ${S.my.dorm}-${S.my.room}. Today: ${new Date().toISOString().slice(0,10)}.
+KNOWLEDGE BASE:
+${kb}`;
+}
+async function agentChat(q){
+  let msgs=ui.chat.slice(-10).map(m=>({role:m.r==='u'?'user':'assistant',content:m.text}));
+  while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  const merged=[];for(const m of msgs){const l=merged[merged.length-1];if(l&&l.role===m.role)l.content+='\n'+m.content;else merged.push({...m})}
+  const used=new Set();let created=null;
+  for(let i=0;i<6;i++){
+    const j=await apiCall({system:chatSystem(),messages:merged,tools:TOOL_DEFS,tier:'default',max_tokens:700},45000);
+    AI.via='api';AI.checked=true;paintAI();
+    const blocks=j.content||[];
+    if(j.stop_reason==='tool_use'){
+      merged.push({role:'assistant',content:blocks});
+      const results=[];
+      for(const b of blocks)if(b.type==='tool_use'){
+        used.add(b.name);let out;
+        try{out=await TOOLS[b.name](b.input||{});if(b.name==='create_request'&&out&&out.id)created=out.id}catch(e){out={error:String(e)}}
+        results.push({type:'tool_result',tool_use_id:b.id,content:JSON.stringify(out)});
+      }
+      merged.push({role:'user',content:results});continue;
+    }
+    const text=blocks.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    return {text:text||t().ask_none,used:[...used],created};
+  }
+  throw new Error('too many tool steps');
+}
+async function sendAsk(q){
+  q=(q||'').trim();if(!q||ui.busy)return;
+  ui.chat.push({r:'u',text:q});ui.busy=true;
+  if(ui.view!=='ask')go('ask');else render();
+  let r=null;
+  try{r=await agentChat(q)}catch(e){r=null;AI.via=null;AI.checked=true;paintAI()}
+  if(!r&&await getSample()){const b=await askBot(q);if(AI.via)r={text:b.text,src:b.src}}
+  if(!r)r=await fallbackChat(q);
+  ui.chat.push({r:'a',text:r.text,src:r.src,tools:r.used||[],created:r.created||null,fb:r.fb,why:r.why});
+  ui.busy=false;render();
+  setTimeout(()=>scrollTo(0,document.body.scrollHeight),30);
+}
+/* Reserve chat: works without AI (rules), still creates requests and reads live data */
+async function fallbackChat(q){
+  const L=t(),kk=S.lang==='kk',s=kbNorm(q),why=AI.err||'noapi';
+  const out=(text,extra)=>Object.assign({text,fb:true,why,used:[]},extra||{});
+  if(CONF_RE.test(q))return out(kk?'Бұл құпия мәселе. «Хабарлау» бөлімінде «Қысым, қорлау (құпия)» санатын таңдаңыз: мәтінді тек әлеуметтік маман көреді. Қауіп төнсе, бірден 112-ге немесе комендантқа хабарласыңыз.':'Это конфиденциальный вопрос. В разделе «Сообщить» выберите категорию «Давление, унижение (конфиденциально)»: текст увидит только социальный специалист. При опасности сразу звоните 112 или коменданту.');
+  const isQ=/\?|қашан|қайда|қалай|қандай|неше|бола ма|бар ма|когда|где|как |какие|можно|сколько|ли /i.test(q+' ');
+  const cls=rulesClassify(q,'');
+  if(!isQ&&cls.category!=='other'){
+    const room=(q.match(/\b\d{3,4}\b/)||[])[0];
+    const r=await TOOLS.create_request({category:cls.category,description:q,room,urgency:cls.urgency});
+    if(r&&r.id){const tail=cls.urgency==='high'?(kk?' Қауіпті болса, бірден комендантқа немесе 112-ге қоңырау шалыңыз.':' Если опасно, сразу звоните коменданту или 112.'):'';
+      return out((kk?`${r.id} өтініші құрылды. Санат: ${L.cats[cls.category]}, шұғылдық: ${L.urg[r.urgency]}, жауапты: ${L.depts[cls.category]}. Статусты «Өтініштерім» бөлімінен көресіз.`:`Создана заявка ${r.id}. Категория: ${L.cats[cls.category]}, срочность: ${L.urg[r.urgency]}, ответственный: ${L.depts[cls.category]}. Статус смотрите в «Мои заявки».`)+tail,{used:['create_request'],created:r.id})}
+  }
+  if(/кезек|дежур|уборк|тазала/.test(s)&&!/ереже|правил/.test(s)){
+    const D=S.duty[dKey(S.my.dorm,S.my.floor)],m=monday(Date.now()),my=[];
+    if(D)D.weeks.filter(w=>w.start>=m-7*DAY).sort((a,b)=>a.start-b.start).forEach(w=>w.items.forEach(it=>{if(it.room===S.my.room){const e=eff(it,w);my.push(`${L.tasks[it.task]} (${wLabel(w)}, ${L[e==='done'?'done':e==='missed'?'missed':'planned']})`)}}));
+    return out(my.length?(kk?`${S.my.dorm}-${S.my.room} бөлмесінің кезекшілігі: `:`Дежурства комнаты ${S.my.dorm}-${S.my.room}: `)+my.join('; ')+'.':(kk?'Жақын аптада сіздің бөлмеге кезекшілік жоқ.':'В ближайшие недели у вашей комнаты дежурств нет.'),{used:['get_my_duty']});
+  }
+  if(/табыл|жоғал|потерял|нашел|нашл|наход|бюро|зарядт|зарядн|кілт|ключ|зонт|қолшатыр|кошел|әмиян|худи|наушник|құлаққап/.test(s)){
+    const f0=searchLF(q),f=f0.filter(x=>x.score===(f0[0]&&f0[0].score));
+    return out(f.length?(kk?'Табылған заттар бюросында ұқсас хабарландырулар бар: ':'В бюро находок есть похожие объявления: ')+f.slice(0,3).map(x=>`${x.id} «${x.title}» (${x.type==='found'?L.lf_found:L.lf_lost}, ${x.place}${x.contact?', '+x.contact:''})`).join('; ')+'.':(kk?'Әзірге сәйкес зат табылмады. «Табылған заттар» бөлімінде хабарландыру қалдырыңыз.':'Пока ничего похожего нет. Оставьте объявление в разделе «Бюро находок».'),{used:['find_lost_items']});
+  }
+  if(/өтініш|заявк|статус/.test(s)){
+    const my=S.mine.map(byId).filter(Boolean);
+    return out(my.length?(kk?'Сіздің өтініштеріңіз: ':'Ваши заявки: ')+my.slice(0,5).map(r=>`${r.id} (${L.st[r.status]})`).join(', ')+'.':(kk?'Сізде әзірге өтініш жоқ.':'У вас пока нет заявок.'),{used:['get_my_requests']});
+  }
+  if(/хабарланд|объявлен|жаңалық|новост/.test(s)){
+    const n=S.notices.slice().sort((a,b)=>b.t-a.t).slice(0,2).map(x=>LS(x).title+': '+LS(x).body);
+    return out(n.join('\n'),{used:['get_notices']});
+  }
+  const rk=kbRank(q);
+  if(rk.length)return out(kbAns(rk[0].e),{src:rk[0].e.tt});
+  if(cls.category!=='other')return out(kbAns(KB.find(e=>e.id==='report')));
+  return out(L.ask_none);
+}
+function viewAsk(){
+  const L=t(),w=h('div');
+  const inp=h('input',{id:'ask-in',placeholder:L.ask_ph,autocomplete:'off'});
+  const form=h('form',{class:'actions',style:'flex-wrap:nowrap;margin-top:14px',onsubmit:e=>{e.preventDefault();sendAsk(inp.value)}},inp,h('button',{class:'btn',style:'flex:none',disabled:ui.busy},L.ask_btn),ui.chat.length?h('button',{class:'btn ghost',type:'button',style:'flex:none',onclick:()=>{ui.chat=[];render()}},L.chat_clear):null);
+  w.append(h('h1',null,L.ask_h),h('p',{class:'lead'},L.ask_lead));
+  const box=h('div',{class:'panel chat'});
+  box.append(h('div',{class:'msg a'},L.ask_hello));
+  ui.chat.forEach(m=>{
+    if(m.r==='u'){box.append(h('div',{class:'msg u'},m.text));return}
+    const el=h('div',{class:'msg a'},m.text);
+    const tags=h('div',{class:'tags'});
+    (m.tools||[]).forEach(n=>tags.append(h('span',{class:'pill p-ai'},'✦ '+(L.tl[n]||n))));
+    if(m.created)tags.append(h('span',{class:'pill p-low'},L.chat_created+': '+m.created));
+    if(m.fb)tags.append(h('span',{class:'pill p-medium',style:'white-space:normal'},L.chat_fb+(m.why?' ('+(AI_ERR[S.lang][m.why]||m.why)+')':'')));
+    if(tags.children.length)el.append(tags);
+    box.append(el);
+  });
+  if(ui.busy)box.append(h('div',{class:'busy'},h('span',{class:'spin'}),L.ask_busy));
+  w.append(box,h('div',{class:'chips sp'},L.ask_chips.map(c=>h('button',{onclick:()=>sendAsk(c)},c))),form);
+  setTimeout(()=>{const i=document.getElementById('ask-in');if(i&&!ui.busy)i.focus({preventScroll:true})},0);
+  return w;
+}
+
+/* ---------- Lost & found with AI matching ---------- */
+async function lfMatch(item){
+  const pool=S.lf.filter(x=>x.type!==item.type&&x.status==='open');
+  if(!pool.length)return[];
+  const lang=S.lang==='kk'?'Kazakh':'Russian';
+  const r=await askJson(`You match items on a student-dormitory lost-and-found board. Texts may be in Kazakh, Russian or English; treat synonyms across languages as the same thing.
+ITEM (${item.type}): title="${item.title}"; description="${item.desc}"; place="${item.place}"; tags=${JSON.stringify(item.tags||[])}
+CANDIDATES (opposite type):
+${pool.map(p=>`${p.id} | ${p.title} | ${p.desc} | ${p.place} | ${(p.tags||[]).join(',')}`).join('\n')}
+Return ONLY a JSON array (max 3) of {"id": candidate id, "score": integer 0-100, "reason": one short sentence in ${lang} naming the matching features}. Include only candidates with score >= 40. Return [] if nothing fits.`);
+  let arr=Array.isArray(r)?r:(r&&Array.isArray(r.matches)?r.matches:null);
+  if(arr){return arr.filter(x=>x&&pool.some(p=>p.id===x.id)).map(x=>({id:x.id,score:Math.max(0,Math.min(100,Number(x.score)||0)),reason:String(x.reason||'').slice(0,160),src:'ai'})).filter(x=>x.score>=40).sort((a,b)=>b.score-a.score).slice(0,3)}
+  return pool.map(p=>({id:p.id,score:Math.min(90,lfScore(item,p)*22),reason:'',src:'rules'})).filter(x=>x.score>=22).sort((a,b)=>b.score-a.score).slice(0,3);
+}
+async function lfTags(title,desc){
+  const r=await askJson(`Extract search tags for a lost-and-found item of a student dormitory. Return ONLY JSON {"tags": up to 8 short lowercase keywords, include the item type, color, brand and BOTH Kazakh and Russian words for the object}.
+Title: ${title}
+Description: ${desc}`);
+  if(r&&Array.isArray(r.tags)&&r.tags.length)return r.tags.slice(0,8).map(x=>String(x).toLowerCase().slice(0,30));
+  return [...new Set(tok(title+' '+desc))].slice(0,8);
+}
+async function postItem(){
+  const d=ui.lfDraft,L=t();ui.lfErr='';
+  if(d.title.trim().length<3||d.desc.trim().length<8||d.place.trim().length<2){ui.lfErr=L.lf_err;render();return}
+  ui.lfBusy=true;render();
+  const tags=await lfTags(d.title.trim(),d.desc.trim());
+  S.lfCounter=(S.lfCounter||6)+1;
+  const item={id:'LF-'+String(S.lfCounter).padStart(3,'0'),type:d.type,title:d.title.trim(),desc:d.desc.trim(),place:d.place.trim(),contact:d.contact.trim(),t:Date.now(),status:'open',tags,matches:[]};
+  item.matches=await lfMatch(item);
+  S.lf.unshift(item);save();
+  ui.lfDraft={type:d.type,title:'',desc:'',place:'',contact:''};ui.lfBusy=false;ui.lfNew=item.id;toast(L.lf_posted);render();
+}
+function lfCard(x){
+  const L=t();
+  const el=h('div',{class:'ticket'});
+  el.append(h('div',{class:'tk-top'},h('span',{class:'no',style:'font-size:15px'},x.id,' ',x.demo?h('span',{class:'demo'},L.demo):null),h('div',{class:'meta'},h('span',{class:'pill '+(x.type==='found'?'p-low':'p-medium')},x.type==='found'?L.lf_found:L.lf_lost),x.status==='returned'?h('span',{class:'pill p-st'},L.lf_returned):null)));
+  el.append(h('div',null,h('b',null,x.title),h('div',{class:'desc'},x.desc),h('div',{class:'hint'},x.place+' · '+fmt(x.t)+(x.contact?' · '+x.contact:''))));
+  if(x.tags&&x.tags.length)el.append(h('div',{class:'tags',style:'margin:0'},x.tags.map(g=>h('span',{class:'pill p-st'},g))));
+  if(x.matches&&x.matches.length){
+    const m=h('div',{class:'ai'},h('b',null,'✦ '+L.lf_match_h));
+    x.matches.forEach(mm=>{const o=S.lf.find(y=>y.id===mm.id);if(!o)return;m.append(h('div',{style:'margin-top:6px'},h('span',{class:'score'},mm.score+'% '),h('b',{style:'display:inline;color:var(--fg)'},mm.id+' · '+o.title),mm.reason?h('div',{class:'hint'},mm.reason):null,h('div',{class:'hint'},o.place+(o.contact?' · '+o.contact:''))))});
+    el.append(m);
+  }
+  if(x.status==='open'){
+    el.append(h('div',{class:'actions'},
+      h('button',{class:'btn sm ghost',disabled:ui.lfBusyId===x.id,onclick:async()=>{ui.lfBusyId=x.id;render();x.matches=await lfMatch(x);if(!x.matches.length)toast(L.lf_nomatch);ui.lfBusyId=null;save();render()}},ui.lfBusyId===x.id?'…':'✦ '+(x.type==='found'?L.lf_find_owner:L.lf_find_item)),
+      h('button',{class:'btn sm ghost',onclick:()=>{x.status='returned';save();render()}},L.lf_mark)));
+  }
+  return el;
+}
+function viewLF(){
+  const L=t(),d=ui.lfDraft,w=h('div');
+  w.append(h('h1',null,L.lf_h),h('p',{class:'lead'},L.lf_lead));
+  const typ=h('select',{id:'lf-t','aria-label':L.lf_add,onchange:e=>d.type=e.target.value},['lost','found'].map(x=>h('option',{value:x,selected:d.type===x},x==='found'?L.lf_found:L.lf_lost)));
+  const ti=h('input',{id:'lf-ti',value:d.title,placeholder:L.lf_title_ph,oninput:e=>d.title=e.target.value});
+  const de=h('textarea',{id:'lf-de',placeholder:L.lf_desc_ph,oninput:e=>d.desc=e.target.value});de.value=d.desc;
+  const pl=h('input',{id:'lf-pl',value:d.place,placeholder:L.lf_place_ph,oninput:e=>d.place=e.target.value});
+  const co=h('input',{id:'lf-co',value:d.contact,oninput:e=>d.contact=e.target.value});
+  const f=h('form',{class:'panel',onsubmit:e=>{e.preventDefault();postItem()}},h('h2',null,L.lf_add),
+    h('div',{class:'f'},typ),h('div',{class:'f'},h('label',{for:'lf-ti'},L.lf_title),ti),h('div',{class:'f'},h('label',{for:'lf-de'},L.lf_desc),de),
+    h('div',{class:'row f'},h('div',null,h('label',{for:'lf-pl'},L.lf_place),pl),h('div',null,h('label',{for:'lf-co'},L.lf_contact),co)),
+    ui.lfErr?h('div',{class:'err'},ui.lfErr):null,
+    ui.lfBusy?h('div',{class:'busy'},h('span',{class:'spin'}),L.lf_busy):h('button',{class:'btn',type:'submit'},L.lf_post));
+  const flt=h('div',{class:'chips'},['all','lost','found','open'].map(k=>h('button',{'aria-pressed':String(ui.lfFilter===k),onclick:()=>{ui.lfFilter=k;render()}},k==='all'?L.lf_all:k==='lost'?L.lf_lost:k==='found'?L.lf_found:L.lf_open)));
+  const list=S.lf.filter(x=>ui.lfFilter==='all'||(ui.lfFilter==='open'?x.status==='open':x.type===ui.lfFilter)).sort((a,b)=>(a.status==='returned')-(b.status==='returned')||b.t-a.t);
+  const col=h('div',null,flt,list.length?list.map(lfCard):h('div',{class:'empty'},L.lf_none));
+  w.append(h('div',{class:'grid'},f,col));
+  return w;
+}
+
+/* ---------- Anonymous survey + AI analysis ---------- */
+function viewSurvey(){
+  const L=t(),w=h('div');
+  w.append(h('h1',null,L.sv_h),h('p',{class:'lead'},L.sv_lead));
+  if(ui.svDone){
+    w.append(h('div',{class:'panel'},h('h2',null,'✓ '+L.sv_thanks),h('div',{class:'hint'},L.sv_n+': '+S.survey.length),h('div',{class:'actions',style:'margin-top:14px'},h('button',{class:'btn ghost',onclick:()=>{ui.svDone=false;ui.sv={a:{},cm:''};render()}},L.sv_again))));
+    return w;
+  }
+  const f=h('form',{class:'panel',onsubmit:e=>{e.preventDefault();
+    const a=ui.sv.a;const n=['p','w','s','c','d','x','u'].filter(k=>a[k]&&(!Array.isArray(a[k])||a[k].length)).length;
+    if(n<3){ui.svErr=L.sv_err;render();return}
+    S.survey.push({id:Math.random().toString(36).slice(2,8),t:monday(Date.now()),p:a.p||[],w:a.w||'',s:a.s||'',c:a.c||0,d:a.d||'',x:a.x||'',u:a.u||'',cm:ui.sv.cm.trim().slice(0,600)});
+    save();ui.svDone=true;ui.svErr='';ui.sv={a:{},cm:''};render()}});
+  L.qs.forEach((q,qi)=>{
+    const box=h('div',{class:'f'},h('label',null,(qi+1)+'. '+q.q));
+    if(q.t==='n'){
+      box.append(h('div',{class:'chips'},[1,2,3,4,5].map(n=>h('button',{type:'button','aria-pressed':String(ui.sv.a.c===n),onclick:()=>{ui.sv.a.c=n;render()}},n))));
+    }else q.o.forEach(([k,lab])=>{
+      const multi=q.t==='m';const cur=ui.sv.a[q.id];
+      const on=multi?(cur||[]).includes(k):cur===k;
+      box.append(h('label',{class:'check'},h('input',{type:multi?'checkbox':'radio',name:'q-'+q.id,checked:on,onchange:()=>{
+        if(multi){const s=new Set(ui.sv.a[q.id]||[]);s.has(k)?s.delete(k):s.add(k);ui.sv.a[q.id]=[...s]}else ui.sv.a[q.id]=k;render()}}),h('span',null,lab)));
+    });
+    f.append(box);
+  });
+  const cm=h('textarea',{id:'sv-cm','aria-label':L.sv_comment,placeholder:L.sv_comment,oninput:e=>ui.sv.cm=e.target.value});cm.value=ui.sv.cm;
+  f.append(h('div',{class:'f'},h('label',{for:'sv-cm'},L.sv_comment),cm),ui.svErr?h('div',{class:'err'},ui.svErr):null,h('button',{class:'btn',type:'submit'},L.sv_send));
+  w.append(f);return w;
+}
+function svAgg(){
+  const L=t(),out={};
+  L.qs.forEach(q=>{
+    if(q.t==='n'){const c=[1,2,3,4,5].map(n=>[String(n),S.survey.filter(r=>r.c===n).length]);out[q.id]={q:q.q,rows:c};return}
+    const lab=Object.fromEntries(q.o);const cnt={};
+    S.survey.forEach(r=>{const v=q.t==='m'?(r[q.id]||[]):[r[q.id]];v.forEach(k=>{if(k)cnt[k]=(cnt[k]||0)+1})});
+    out[q.id]={q:q.q,rows:q.o.map(([k,l])=>[l,cnt[k]||0]).filter(r=>r[1]>0)};
+  });
+  return out;
+}
+function svFallback(){
+  const L=t(),kk=S.lang==='kk';
+  const th=[['шу|шум|громк',kk?'Шу':'Шум'],['су |вод|кран|құбыр|жылу',kk?'Су, құбыр':'Вода, трубы'],['статус',kk?'Статус түсініксіз':'Статус непонятен'],['кезекшілік|уборк|дежур|тазалық|график',kk?'Кезекшілік пен тазалық':'Дежурства и уборка'],['қорқ|давлен|қысым|буллинг|унижен|анонимн',kk?'Қысым және құпиялылық':'Давление и анонимность'],['ескерту|уведом|жауап ұзақ|ұзақ',kk?'Баяу жауап, хабарлама жоқ':'Медленный ответ, нет уведомлений'],['сенбеймін|не довер',kk?'ЖИ-ге сенімсіздік':'Недоверие к ИИ']];
+  const cms=S.survey.map(r=>r.cm.toLowerCase());
+  const themes=th.map(([re,name])=>({name,count:cms.filter(c=>new RegExp(re).test(c)).length,note:''})).filter(x=>x.count>0).sort((a,b)=>b.count-a.count).slice(0,5);
+  const n=S.survey.length||1;const neg=S.survey.filter(r=>r.c&&r.c<=2).length,pos=S.survey.filter(r=>r.c>=4).length;
+  const risk=S.survey.filter(r=>r.x==='saw'||r.x==='reported_noeffect').length;
+  return {summary:kk?`Қатысушылар ${S.survey.length}. Негізгі мәселелер: ${themes.slice(0,3).map(x=>x.name).join(', ')||'—'}.`:`Участников: ${S.survey.length}. Основные темы: ${themes.slice(0,3).map(x=>x.name).join(', ')||'—'}.`,
+    sentiment:{positive:Math.round(pos/n*100),neutral:Math.round((n-pos-neg)/n*100),negative:Math.round(neg/n*100)},themes,
+    risks:risk?[kk?`${risk} респондент қысым жағдайын көрген немесе хабарлаған, өзгеріс болмаған жағдайлар бар`:`${risk} респондентов видели давление или сообщали о нём, есть случаи без результата`]:[],
+    recommendations:[kk?'Өтініш статусы туралы хабарлама жіберуді күшейту':'Усилить уведомления о статусе заявок',kk?'Құпия арна туралы студенттерге қайта хабарлау':'Повторно рассказать студентам о конфиденциальном канале'],src:'rules'};
+}
+async function runSurveyAI(){
+  ui.saBusy=true;render();
+  const lang=S.lang==='kk'?'Kazakh':'Russian';
+  const agg=svAgg();
+  const payload={respondents:S.survey.length,questions:Object.values(agg).map(a=>({q:a.q,answers:Object.fromEntries(a.rows)})),comments:S.survey.map(r=>r.cm).filter(Boolean)};
+  const r=await askJson(`You analyse an ANONYMOUS survey of students about their dormitory for the administration. Never try to identify individuals. Data (counts per answer, plus free-text comments in Kazakh/Russian):
+${JSON.stringify(payload)}
+Return ONLY JSON with keys:
+"summary": 2-3 sentences in ${lang} describing the main picture,
+"sentiment": {"positive": int, "neutral": int, "negative": int} percentages summing to 100, judged from the whole survey,
+"themes": array of up to 5 {"name": short theme in ${lang}, "count": how many respondents or comments touch it, "note": one short sentence in ${lang}},
+"risks": array of up to 3 short strings in ${lang} naming serious risks (e.g. pressure or bullying not reported, safety),
+"recommendations": array of 3 concrete actions in ${lang} for the commandant and administration.
+Use only the data given, do not invent numbers.`);
+  const ok=r&&typeof r.summary==='string'&&r.sentiment&&Array.isArray(r.themes);
+  S.sa=ok?{summary:r.summary,sentiment:{positive:+r.sentiment.positive||0,neutral:+r.sentiment.neutral||0,negative:+r.sentiment.negative||0},themes:r.themes.slice(0,5).map(x=>({name:String(x.name||''),count:+x.count||0,note:String(x.note||'')})),risks:(r.risks||[]).slice(0,3).map(String),recommendations:(r.recommendations||[]).slice(0,4).map(String),src:'ai',n:S.survey.length,t:Date.now()}:Object.assign(svFallback(),{n:S.survey.length,t:Date.now()});
+  save();ui.saBusy=false;render();
+}
+function admSurvey(){
+  const L=t(),w=h('div');
+  w.append(h('div',{class:'hint',style:'margin-bottom:12px'},L.as_demo));
+  w.append(h('div',{class:'stats'},h('div',{class:'stat'},h('b',null,S.survey.length),h('span',null,L.as_cnt)),h('div',{class:'stat'},h('b',null,(()=>{const v=S.survey.filter(r=>r.c);return v.length?(v.reduce((a,r)=>a+r.c,0)/v.length).toFixed(1):'—'})()),h('span',null,L.qs[3].q.replace(/\s*\(1–5\)/,''))),h('div',{class:'stat'},h('b',null,S.survey.length?Math.round(S.survey.filter(r=>r.u==='must'||r.u==='ifconv').length/S.survey.length*100)+'%':'—'),h('span',null,L.qs[6].q))));
+  const a=S.sa;
+  const run=ui.saBusy?h('div',{class:'busy'},h('span',{class:'spin'}),L.as_busy):h('button',{class:'btn',onclick:runSurveyAI},'✦ '+L.as_run);
+  const res=h('div',{class:'panel'},h('h2',null,L.as_h),run);
+  if(a&&!ui.saBusy){
+    res.append(h('div',{class:'ai sp'},h('b',null,(a.src==='ai'?L.as_by:L.as_fb)+' · '+fmt(a.t)+' · '+L.as_cnt+': '+a.n),a.summary));
+    res.append(h('h2',{style:'margin-top:16px'},L.as_sent),bars([[L.as_pos,a.sentiment.positive],[L.as_neu,a.sentiment.neutral],[L.as_neg,a.sentiment.negative]],100));
+    if(a.themes.length)res.append(h('h2',{style:'margin-top:16px'},L.as_themes),h('div',{class:'feed'},a.themes.map(x=>h('div',{class:'item'},h('h3',null,x.name+(x.count?' · '+x.count:'')),x.note?h('p',null,x.note):null))));
+    if(a.risks.length)res.append(h('h2',{style:'margin-top:16px'},L.as_risks),h('div',{class:'alert'},a.risks.map(x=>h('div',null,'• '+x))));
+    res.append(h('h2',{style:'margin-top:16px'},L.as_rec),h('ol',{class:'steps'},a.recommendations.map((x,i)=>h('li',null,h('b',{class:'n'},i+1),h('div',null,x)))));
+  }else if(!ui.saBusy)res.append(h('div',{class:'empty'},L.as_none));
+  const raw=h('div',{class:'panel'},h('h2',null,L.as_raw),Object.values(svAgg()).map(q=>h('div',{style:'margin-bottom:16px'},h('div',{class:'hint',style:'margin-bottom:6px;color:var(--fg);font-weight:600'},q.q),bars(q.rows))));
+  w.append(h('div',{class:'two'},res,raw));
+  return w;
+}
+
+/* ---------- Knowledge base editor ---------- */
+async function importKB(){
+  const raw=ui.kbRaw.trim();if(raw.length<30)return;
+  ui.kbBusy=true;render();
+  const r=await askJson(`Split this dormitory rules text into separate knowledge-base entries. Keep ALL facts exactly (times, places, numbers), do not add anything. Return ONLY a JSON array of {"title": short title, "text": the facts of that entry in 1-3 sentences, same language as the source}.
+TEXT:
+"""${raw.slice(0,6000)}"""`);
+  if(Array.isArray(r)&&r.length){r.slice(0,20).forEach(e=>{if(e&&e.title&&e.text)addKB(String(e.title),String(e.text))});ui.kbRaw='';toast(t().kb_done)}
+  else addKB(raw.split(/[.\n]/)[0].slice(0,50),raw.slice(0,800));
+  ui.kbBusy=false;save();render();
+}
+function addKB(title,text){
+  const k=[...new Set(tok(title+' '+text))].slice(0,14).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+  S.kbx=S.kbx||[];S.kbx.push({id:'c'+Date.now()+Math.random().toString(36).slice(2,5),tt:title.trim(),a:text.trim(),k:k||'zzzz',custom:true});
+}
+function admKB(){
+  const L=t(),w=h('div');
+  w.append(h('div',{class:'alert'},L.kb_warn));
+  const ti=h('input',{id:'kb-t',value:ui.kbT,oninput:e=>ui.kbT=e.target.value}),tx=h('textarea',{id:'kb-x',oninput:e=>ui.kbX=e.target.value});tx.value=ui.kbX;
+  const add=h('form',{class:'panel',onsubmit:e=>{e.preventDefault();if(ui.kbT.trim().length<2||ui.kbX.trim().length<5){ui.kbErr=L.kb_err;render();return}addKB(ui.kbT,ui.kbX);ui.kbT='';ui.kbX='';ui.kbErr='';save();toast(L.kb_done);render()}},
+    h('h2',null,L.kb_add),h('div',{class:'f'},h('label',{for:'kb-t'},L.kb_title),ti),h('div',{class:'f'},h('label',{for:'kb-x'},L.kb_text),tx),ui.kbErr?h('div',{class:'err'},ui.kbErr):null,h('button',{class:'btn',type:'submit'},L.kb_add));
+  const rw=h('textarea',{id:'kb-raw','aria-label':L.kb_import_h,placeholder:L.kb_import_ph,style:'min-height:130px',oninput:e=>ui.kbRaw=e.target.value});rw.value=ui.kbRaw;
+  const imp=h('div',{class:'panel'},h('h2',null,L.kb_import_h),rw,h('div',{style:'margin-top:10px'},ui.kbBusy?h('div',{class:'busy'},h('span',{class:'spin'}),L.analyzing):h('button',{class:'btn',onclick:importKB},'✦ '+L.kb_import)));
+  const list=h('div',{class:'feed'},kbAll().map(e=>h('div',{class:'item'},h('div',{class:'tk-top'},h('h3',null,e.tt),h('span',{class:'pill '+(e.custom?'p-ai':'p-st')},e.custom?L.kb_custom:L.kb_base)),h('p',null,e.a),e.custom?h('div',{style:'margin-top:8px'},h('button',{class:'btn sm ghost',onclick:()=>{S.kbx=S.kbx.filter(x=>x.id!==e.id);save();render()}},L.del)):null)));
+  w.append(h('div',{class:'two'},h('div',null,add,h('div',{class:'sp'}),imp),h('div',null,list)));
+  return w;
+}
+
+function viewHome(){
+  const L=t();const w=h('div');
+  const mine=S.mine.map(byId).filter(Boolean).filter(open);
+  const D=S.duty[dKey(S.my.dorm,S.my.floor)];const m=monday(Date.now());
+  const myIt=[];if(D)D.weeks.filter(x=>x.start>=m).forEach(x=>x.items.forEach(it=>{if(it.room===S.my.room&&eff(it,x)!=='done')myIt.push([x,it])}));
+  const nt=S.notices.slice().sort((a,b)=>b.pin-a.pin||b.t-a.t)[0];
+  const qi=h('input',{id:'hq',placeholder:L.ask_ph,autocomplete:'off','aria-label':L.ask_ph});
+  w.append(h('section',{class:'hero2'},h('span',{class:'sticker'},'ЖИ'),h('h1',null,L.ai_hero_h),h('p',null,L.ai_hero_l),
+    h('form',{class:'askbar',onsubmit:e=>{e.preventDefault();sendAsk(qi.value)}},qi,h('button',{class:'btn pop',type:'submit'},L.ask_btn)),
+    h('div',{class:'hchips'},L.ask_chips.map(c=>h('button',{type:'button',onclick:()=>sendAsk(c)},c)))));
+  w.append(h('div',{class:'two',style:'margin-bottom:26px'},
+    h('div',{class:'panel'},h('div',{class:'hint'},L.you+': '+S.my.dorm+' · '+S.my.room),h('div',{class:'stats',style:'margin:10px 0 0'},
+      h('div',{class:'stat'},h('b',null,mine.length),h('span',null,L.myopen)),
+      h('div',{class:'stat'},h('b',{style:'font-size:20px'},myIt.length?L.tasks[myIt[0][1].task]:'—'),h('span',null,L.nextduty+(myIt.length?': '+wLabel(myIt[0][0]):''))))),
+    nt?h('div',{class:'panel'},h('div',{class:'hint'},L.news),h('h3',{style:'margin:6px 0 4px'},LS(nt).title),h('div',{class:'hint',style:'font-size:14px;margin:0'},LS(nt).body)):null));
+  const targets=[['ask'],['report'],['admin','req'],['duty'],['duty'],['lf'],['report'],['survey'],['notices'],['admin','stats'],['mine']];
+  w.append(h('h2',null,L.mods_h2),h('div',{class:'mods'},L.mods.map((x,i)=>h('button',{class:'mod',onclick:()=>go(targets[i][0],targets[i][1])},h('b',null,x[0]),h('span',{class:'d'},x[1]),h('span',{class:'role'},h('i',null,'ЖИ'),x[2])))));
+  return w;
+}
+function go(v,sub){ui.view=v;if(sub)ui.sub=sub;if(v!=='report')ui.last=null;ui.err='';if(v==='notices'){S.seen=Date.now();save()}location.hash=v;render();scrollTo(0,0)}
+const VIEWS={home:viewHome,ask:viewAsk,report:viewReport,mine:viewMine,duty:viewDuty,lf:viewLF,survey:viewSurvey,notices:viewNotices,admin:viewAdmin};
+function render(){
+  const L=t();
+  document.documentElement.lang=S.lang;
+  const u=unreadCount();
+  const nav=document.getElementById('nav');
+  nav.replaceChildren(...[['home','n_home'],['ask','n_ask'],['report','n_report'],['mine','n_mine'],['duty','n_duty'],['lf','n_lf'],['survey','n_survey'],['notices','n_notices'],['admin','n_admin']].map(([v,k])=>h('button',{'aria-current':ui.view===v?'page':null,onclick:()=>go(v)},L[k],v==='notices'&&u&&ui.view!=='notices'?h('span',{class:'badge'},u):null)));
+  document.getElementById('lang').replaceChildren(...['kk','ru'].map(l=>h('button',{'aria-pressed':String(S.lang===l),onclick:()=>{S.lang=l;save();render()}},l==='kk'?'ҚАЗ':'РУС')));
+  paintAI();
+  const app=document.getElementById('app');
+  app.replaceChildren((VIEWS[ui.view]||viewHome)());
+}
+document.getElementById('logo').addEventListener('click',()=>go('home'));
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS[v]&&v!==ui.view){ui.view=v;render()}});
+{const v=location.hash.slice(1);if(VIEWS[v])ui.view=v}
+Object.assign(ui,{replies:{},lfDraft:{type:'lost',title:'',desc:'',place:'',contact:''},lfFilter:'all',lfErr:'',lfBusy:false,lfBusyId:null,sv:{a:{},cm:''},svDone:false,svErr:'',saBusy:false,kbT:'',kbX:'',kbRaw:'',kbErr:'',kbBusy:false});
+try{syncDutyNotes()}catch(e){}
+render();
+pingAI();
+
+</script>
+
+</body></html>
