@@ -1,0 +1,6 @@
+{
+  "name": "birtutas-ai",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}
